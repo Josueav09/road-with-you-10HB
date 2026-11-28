@@ -265,6 +265,25 @@
     }
   };
 
+  /** API oficial de YouTube (tráiler del cine y música de fondo): se carga una sola vez */
+  let ytApi = null;
+  R.loadYouTube = function () {
+    if (!ytApi) {
+      ytApi = new Promise((res, rej) => {
+        if (window.YT && YT.Player) return res(YT);
+        window.onYouTubeIframeAPIReady = () => res(YT);
+        const s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.onerror = () => {
+          ytApi = null;
+          rej(new Error('No se pudo cargar YouTube'));
+        };
+        document.head.appendChild(s);
+      });
+    }
+    return ytApi;
+  };
+
   /** Aparece un objeto con rebote desde escala 0 */
   R.popIn = function (obj, dur = 0.6, to = 1, delay = 0) {
     obj.visible = true;

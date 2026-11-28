@@ -1,6 +1,6 @@
 /* ==========================================================================
    Nuestra Ruta 3D — partículas
-   Confeti, corazones, destellos, nieve, humo, canchita y fuegos artificiales.
+   Confeti, corazones, destellos, nieve, humo, chocolates y fuegos artificiales.
    Un solo pool de mallas reutilizables: nada se crea ni destruye en cada frame.
    ========================================================================== */
 (function () {
@@ -8,6 +8,7 @@
   const R = window.Ruta;
   const MAX = 900;
   const FIREWORK_COLORS = ['#FF9DBB', '#C9B6FF', '#9FE3D0', '#FFE08A', '#FFB9A0', '#A8D8FF'];
+  const CHOCO_COLORS = ['#7A4A3A', '#9C5F45', '#5E3A2E', '#F7A8C0', '#FFE7A3'];
 
   class FX {
     constructor(scene) {
@@ -171,9 +172,9 @@
       }
     }
 
-    popcorn(pos, n = 10, floor = 0) {
+    chocolates(pos, n = 10, floor = 0) {
       for (let i = 0; i < n; i++) {
-        const p = this.spawn('ico', Math.random() < 0.75 ? '#FFF6DE' : '#FFE08A', pos, { size: 0.07 + Math.random() * 0.03, life: 2.4, g: -9, floor: floor + 0.06, bounce: 0.45 });
+        const p = this.spawn('ico', CHOCO_COLORS[(Math.random() * CHOCO_COLORS.length) | 0], pos, { size: 0.07 + Math.random() * 0.03, life: 2.4, g: -9, floor: floor + 0.06, bounce: 0.45 });
         if (!p) return;
         const a = Math.random() * Math.PI * 2;
         p.vel.set(Math.cos(a) * (0.5 + Math.random()), 3 + Math.random() * 2, Math.sin(a) * (0.5 + Math.random()));

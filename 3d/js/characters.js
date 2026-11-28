@@ -204,6 +204,14 @@
       else this.targetHeading = Math.atan2(target.x - this.root.position.x, target.z - this.root.position.z);
     }
 
+    /** Elige el lado de la pose 'lean' para inclinarse hacia `pos`, mire hacia donde mire */
+    leanTo(pos) {
+      const h = this.targetHeading;
+      const dx = pos.x - this.root.position.x;
+      const dz = pos.z - this.root.position.z;
+      this.leanDir = dx * Math.cos(h) - dz * Math.sin(h) > 0 ? -1 : 1;
+    }
+
     moveTo(p, speed = 2.4) {
       this.cancelMove();
       this.following = false;

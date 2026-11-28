@@ -12,7 +12,7 @@
   const PI = Math.PI;
 
   const clickable = (obj, fn) => ((obj.userData.click = fn), obj);
-  const noPick = (obj) => (obj.traverse((o) => (o.raycast = () => {})), obj);
+  const noPick = (obj) => (obj.traverse((o) => (o.raycast = () => { })), obj);
 
   // ------------------------------------------------------------------ props
   function star(size, color, o) {
@@ -104,12 +104,6 @@
     build(inner);
     return g;
   }
-  const cupItem = (color = '#FFFFFF') =>
-    held((g) => {
-      at(g, cyl(0.085, 0.068, 0.17, color, 14), 0, 0.02, 0);
-      at(g, cyl(0.072, 0.072, 0.012, '#B07A5A', 14), 0, 0.1, 0);
-      at(g, torus(0.045, 0.014, color), 0.09, 0.02, 0, 0, 0, 0);
-    });
   const iceCreamItem = (color) =>
     held((g) => {
       at(g, cone(0.08, 0.26, '#E8B57A', 12), 0, 0.02, 0, PI);
@@ -117,10 +111,11 @@
       at(g, sphere(0.07, '#FFF6EA'), 0, 0.28, 0);
       at(g, sphere(0.025, '#E2667C', { seg: 8 }), 0, 0.36, 0);
     });
-  const popcornItem = () =>
+  const chocolateItem = () =>
     held((g) => {
-      at(g, cyl(0.15, 0.11, 0.3, stripeMat(), 16), 0, 0.06, 0);
-      for (let i = 0; i < 7; i++) at(g, ico(0.06, i % 3 ? '#FFF6DE' : '#FFE08A', { detail: 0 }), Math.cos(i) * 0.08, 0.24 + (i % 2) * 0.04, Math.sin(i) * 0.08);
+      at(g, cyl(0.15, 0.12, 0.14, '#F7A8C0', 16), 0, 0.02, 0);
+      for (let i = 0; i < 5; i++) at(g, sphere(0.055, i % 2 ? '#7A4A3A' : '#9C5F45', { seg: 8 }), Math.cos(i * 1.26) * 0.07, 0.12, Math.sin(i * 1.26) * 0.07);
+      at(g, heart(0.1, '#E2667C', 0.04), 0, 0.2, 0);
     });
   const ticketsItem = () =>
     held((g) => {
@@ -296,10 +291,10 @@
       await c.goBoth([-0.6, 5.9], [0.6, 5.9]);
       c.faceCam();
       await c.wait(300);
-      c.say(c.J, '¿Lista para nuestra ruta de diciembre, Anita? ✨', 2800);
+      c.say(c.J, 'Anita, este diciembre lo planeé pensando en ti ✨ ¿Vamos?', 2800);
       c.act(c.J, 'wave', 1.6);
       await c.wait(2600);
-      c.say(c.A, '¡Siii! Vamos juntos 💕', 2400);
+      c.say(c.A, '¡Contigo, a donde sea! 💕', 2400);
       c.act(c.A, 'jump', 1.1);
       c.fx.hearts(c.mid(2.2), 6);
       c.audio.hearts();
@@ -308,108 +303,212 @@
     actions: [
       { icon: '👋', label: 'Saludar', run: async (c) => { c.faceCam(); c.act(c.A, 'wave', 1.6); c.act(c.J, 'wave', 1.6); c.audio.chime(); } },
       { icon: '🤗', label: 'Abrazo', run: (c) => hug(c) },
-      { icon: '🌹', label: 'Una flor para ella', run: async (c) => {
-        c.faceEach();
-        c.J.hold(roseItem());
-        c.act(c.J, 'give', 1.4);
-        c.say(c.J, 'Para ti 🌹', 1800);
-        await c.wait(1300);
-        c.J.drop('R');
-        c.A.hold(roseItem(), 'L');
-        c.act(c.A, 'laugh', 1.2);
-        c.fx.hearts(c.head(c.A, 0.3), 5);
-        c.audio.hearts();
-      } }
+      {
+        icon: '🌹', label: 'Una flor para ella', run: async (c) => {
+          c.faceEach();
+          c.J.hold(roseItem());
+          c.act(c.J, 'give', 1.4);
+          c.say(c.J, 'Una flor para empezar bonito el camino 🌹', 1800);
+          await c.wait(1300);
+          c.J.drop('R');
+          c.A.hold(roseItem(), 'L');
+          c.act(c.A, 'laugh', 1.2);
+          c.fx.hearts(c.head(c.A, 0.3), 5);
+          c.audio.hearts();
+        }
+      }
     ]
   });
 
-  // ---------------------------------------------------------------- 1. 09/12 previa
+  // ---------------------------------------------------------------- 1. 09/12 previa (rinconcito privado)
+  async function enterCabin(c) {
+    const P = c.P;
+    if (P.state !== 'out') return;
+    P.state = 'busy';
+    await c.goBoth([-0.35, 1.9], [0.35, 1.9]);
+    c.face(c.A, PI);
+    c.face(c.J, PI);
+    c.act(c.J, 'point', 0.9);
+    c.audio.pop();
+    await R.tween(0.7, (k) => (P.door.rotation.y = -1.7 * k), R.ease.out);
+    await c.goBoth([-0.2, 0.7], [0.2, 0.7]);
+    await c.goBoth([-0.2, -0.6], [0.2, -0.6]);
+    c.A.root.visible = c.J.root.visible = false;
+    await R.tween(0.6, (k) => (P.door.rotation.y = -1.7 * (1 - k)), R.ease.inOut);
+    c.audio.pop();
+    R.popIn(P.dnd, 0.6);
+    c.theme('sunset');
+    P.lampTarget = 0.2;
+    P.curtTarget = 1;
+    P.inside = 6;
+    P.state = 'in';
+  }
+
+  async function exitCabin(c) {
+    const P = c.P;
+    if (P.state !== 'in') return;
+    P.state = 'busy';
+    P.inside = 0;
+    R.popIn(P.clock, 0.5);
+    c.audio.chime();
+    await c.wait(1600);
+    P.clock.visible = false;
+    c.theme('afternoon');
+    P.lampTarget = 1;
+    P.curtTarget = 0;
+    await R.tween(0.4, (k) => P.dnd.scale.setScalar(Math.max(0.0001, 1 - k)));
+    P.dnd.visible = false;
+    await R.tween(0.7, (k) => (P.door.rotation.y = -1.7 * k), R.ease.out);
+    c.A.root.visible = c.J.root.visible = true;
+    await c.goBoth([-0.2, 0.9], [0.2, 0.9]);
+    await c.goBoth([-0.3, 2.3], [0.3, 2.3]);
+    R.tween(0.6, (k) => (P.door.rotation.y = -1.7 * (1 - k)));
+    c.faceCam();
+    c.fx.hearts(c.mid(2.1), 10);
+    c.audio.hearts();
+    P.state = 'out';
+  }
+
   STOPS.push({
-    id: 'previa', chip: 'Antes ✨', date: '09 DIC', emoji: '☕', tier: 'flex',
-    title: 'Un ratito juntos antes del ballet', tag: 'Plan flexible · si te dan permiso de salir temprano',
-    desc: 'Si a Anita le dan permiso de salir temprano, pasamos la tarde juntos: cafecito, paseo y una banca bajo los cerezos antes de la función.',
-    row: 0, x: 9, zOff: -6.5, fp: [12, 6, -0.4], zone: [7, 4.2, '#FDE6EE'], theme: 'afternoon', labelY: 4.4,
-    cam: { t: [0, 1.2, 1.4], o: [0.5, 4.4, 10.5] },
+    id: 'previa', chip: 'Antes 😉', date: '09 DIC', emoji: '🙈', tier: 'flex',
+    title: 'Un ratito solo para los dos', tag: 'Plan flexible · si te dan permiso de salir temprano 😉',
+    desc: '',
+    row: 0, x: 9, zOff: -6.5, fp: [12, 6, -0.4], zone: [7, 4.2, '#FDE6EE'], theme: 'afternoon', labelY: 5.6,
+    cam: { t: [0, 2.0, 0.8], o: [0.8, 5.4, 12] },
     build(g, P) {
-      const cart = at(g, new T.Group(), -2.4, 0, -0.2);
-      at(cart, box(2.4, 1.1, 1.1, C.mint, { r: 0.1 }), 0, 0.85, 0);
-      for (const sx of [-0.8, 0.8]) for (const sz of [-0.6, 0.6]) at(cart, cyl(0.32, 0.32, 0.1, '#E6B0BE', 16), sx, 0.33, sz, PI / 2);
-      at(cart, box(2.6, 0.1, 1.3, C.wood, { r: 0.03 }), 0, 1.45, 0);
-      for (const sx of [-1.2, 1.2]) for (const sz of [-0.55, 0.55]) at(cart, cyl(0.035, 0.035, 1.1, '#FFFFFF', 8), sx, 2.0, sz);
-      for (let i = 0; i < 6; i++) at(cart, box(0.44, 0.08, 1.5, i % 2 ? '#FFFFFF' : '#F7A8C0'), -1.1 + 0.44 * i, 2.62, 0, 0.18);
-      at(cart, sign([{ t: 'Café ☕', s: 64, w: 700, c: '#C9587A' }], 1.4, 0.5, { bg: '#FFF6EA', border: '#E58CA4', borderW: 6, radius: 22, ppu: 160 }), 0, 0.92, 0.57);
-      P.cups = [at(cart, cyl(0.1, 0.08, 0.18, '#FFFFFF', 14), -0.3, 1.59, 0.3), at(cart, cyl(0.1, 0.08, 0.18, '#FCE0E8', 14), 0.3, 1.59, 0.3)];
-      P.cupWorld = new T.Vector3(-2.4, 1.75, 0.1);
-      bench(g, 2.2, 0.15);
-      puffTree(g, -5.3, -1.5, 1.1);
-      puffTree(g, 5.3, -1.7, 1.0);
-      puffTree(g, 0.8, -2.4, 0.85);
-      lamp(g, 4.3, 1.1);
-      const aframe = at(g, new T.Group(), -0.2, 0, 3.4);
+      // Cabañita acogedora
+      at(g, box(4.2, 2.6, 3.4, '#FBE3D6', { r: 0.12 }), 0, 1.3, -0.6);
+      at(g, prism(4.8, 1.7, 4.0, '#C98BA6'), 0, 2.6, -0.6);
+      at(g, box(0.5, 1.0, 0.5, '#E8A68F', { r: 0.05 }), 1.3, 3.5, -1.2);
+      P.chimney = new T.Vector3(1.3, 4.1, -1.2);
+      // Marco de la puerta, interior cálido y puerta con bisagra
+      at(g, box(1.1, 1.8, 0.1, '#B07A8C', { r: 0.03 }), 0, 0.9, 1.08);
+      at(g, box(0.9, 1.6, 0.04, R.mat('#FFB98A', { emissive: '#FFB98A', ei: 0.9 })), 0, 0.8, 1.12);
+      P.door = at(g, new T.Group(), -0.45, 0.8, 1.16);
+      at(P.door, box(0.9, 1.6, 0.08, '#D98C9E', { r: 0.03 }), 0.45, 0, 0);
+      at(P.door, sphere(0.05, C.gold), 0.78, 0, 0.06);
+      at(P.door, heart(0.22, '#FFFFFF', 0.2), 0.45, 0.45, 0.06);
+      // Cartel "No molestar" colgado de la puerta
+      P.dnd = at(P.door, new T.Group(), 0.45, -0.05, 0.08);
+      at(P.dnd, cyl(0.006, 0.006, 0.36, '#5B4A44', 4), -0.16, 0.3, 0, 0, 0, 0.7);
+      at(P.dnd, cyl(0.006, 0.006, 0.36, '#5B4A44', 4), 0.16, 0.3, 0, 0, 0, -0.7);
+      at(P.dnd, sign([{ t: 'No molestar 🔒', s: 30, w: 700, c: '#C9587A' }, { t: 'ocupados 💕', s: 26, w: 600 }], 1.1, 0.5, { bg: '#FFF6EA', border: '#E58CA4', borderW: 6, radius: 14, ppu: 240 }), 0, -0.03, 0.01);
+      P.dnd.visible = false;
+      // Ventanas con luz que se puede bajar y cortinas que se cierran
+      P.lampMat = R.mat('#FFE2C4', { emissive: '#FFC08A', ei: 1, unique: true });
+      P.curtains = [];
+      for (const sx of [-1, 1]) {
+        const wx = sx * 1.35;
+        at(g, box(0.9, 0.8, 0.06, P.lampMat, { r: 0.03 }), wx, 1.5, 1.12);
+        at(g, box(1.0, 0.1, 0.14, '#FFFFFF'), wx, 1.06, 1.16);
+        for (const side of [-1, 1]) {
+          const cg = at(g, new T.Group(), wx + side * 0.45, 1.5, 1.17);
+          at(cg, box(0.45, 0.8, 0.04, '#F49CB2', { r: 0.02 }), -side * 0.225, 0, 0);
+          cg.scale.x = 0.25;
+          P.curtains.push(cg);
+        }
+      }
+      // Guirnalda de lucecitas en el alero
+      P.bulbs = [];
+      for (let i = 0; i <= 12; i++) {
+        const k = i / 12;
+        const m = at(g, sphere(0.07, R.mat(R.PASTELS[i % 6], { glow: [0.5, 1.3] }), { seg: 8, shadow: false }), -2.3 + 4.6 * k, 2.55 - Math.sin(k * PI) * 0.25, 1.4);
+        P.bulbs.push(m);
+      }
+      // Reloj de arena "un ratito después…"
+      P.clock = at(g, sign([{ t: '⏳ un ratito después…', s: 44, w: 700, c: '#6A5A8E' }], 2.4, 0.5, { bg: '#FFF6EA', radius: 22, ppu: 200 }), 0, 4.9, 0.6);
+      P.clock.visible = false;
+      // Caminito de piedras, macetas y árboles
+      for (let k = 0; k < 3; k++) at(g, cyl(0.3, 0.32, 0.05, '#E8DCD0', 14), k % 2 ? 0.12 : -0.12, 0.03, 2.2 + k * 0.95);
+      for (const sx of [-1, 1]) {
+        at(g, cyl(0.24, 0.2, 0.36, '#E8A68F', 12), sx * 0.95, 0.18, 1.55);
+        at(g, ico(0.3, '#F9C6D6'), sx * 0.95, 0.5, 1.55);
+      }
+      puffTree(g, -4.4, -1.2, 1.1);
+      puffTree(g, 4.4, -1.4, 1.0);
+      lamp(g, 3.2, 1.8);
+      const aframe = at(g, new T.Group(), -2.9, 0, 3.0, 0, 0.25);
       at(aframe, box(1.15, 1.25, 0.06, C.wood, { r: 0.03 }), 0, 0.62, 0.12, -0.2);
       at(aframe, box(1.15, 1.25, 0.06, C.wood, { r: 0.03 }), 0, 0.62, -0.12, 0.2);
-      at(aframe, sign([{ t: 'Si sales', s: 40, w: 700 }, { t: 'temprano ✨', s: 40, w: 700, c: '#C9587A' }], 1.0, 0.9, { bg: '#FFF6EA', radius: 14, ppu: 200 }), 0, 0.68, 0.24, -0.2);
-      P.petals = 0;
+      at(aframe, sign([{ t: 'Solo para', s: 40, w: 700 }, { t: 'los dos 😉', s: 40, w: 700, c: '#C9587A' }], 1.0, 0.9, { bg: '#FFF6EA', radius: 14, ppu: 200 }), 0, 0.68, 0.24, -0.2);
+      P.state = 'out';
+      P.lampK = 1;
+      P.lampTarget = 1;
+      P.curtK = 0;
+      P.curtTarget = 0;
+      P.inside = 0;
       P.update = (dt, t, env, st) => {
-        P.cups.forEach((cup, i) => {
-          if (cup.visible && Math.random() < dt * 1.5) env.fx.smoke(st.W(-2.7 + i * 0.6, 1.75, 0.1), 1, { size: 0.05, rise: 0.5, grow: 1.5 });
-        });
-        if (P.petals > 0) {
-          P.petals -= dt;
-          if (Math.random() < dt * 14) env.fx.petals(st.W(0, 0, -0.5), 11, 5, 3.5, 1);
+        P.lampK += (P.lampTarget - P.lampK) * Math.min(1, dt * 2);
+        P.lampMat.emissiveIntensity = 0.15 + P.lampK * 0.9;
+        P.curtK += (P.curtTarget - P.curtK) * Math.min(1, dt * 2.5);
+        P.curtains.forEach((cg) => (cg.scale.x = 0.25 + 0.75 * P.curtK));
+        P.bulbs.forEach((b, i) => b.scale.setScalar(0.85 + 0.3 * Math.max(0, Math.sin(t * 2.5 + i))));
+        if (P.clock.visible) P.clock.rotation.z = Math.sin(t * 6) * 0.06;
+        if (P.inside > 0) {
+          P.inside -= dt;
+          if (Math.random() < dt * 3) env.fx.hearts(st.W(P.chimney.x, P.chimney.y, P.chimney.z), 1, { size: 0.26 });
+          if (Math.random() < dt * 2) env.fx.hearts(st.W(Math.random() < 0.5 ? -1.35 : 1.35, 1.8, 1.3), 1, { size: 0.18 });
+        } else if (Math.random() < dt * 1.2) {
+          env.fx.smoke(st.W(P.chimney.x, P.chimney.y, P.chimney.z), 1, { size: 0.12, rise: 0.6 });
         }
       };
-      clickable(cart, (c) => STOPS[1].actions[0].run(c));
+      clickable(P.door, (c) => (P.state === 'in' ? exitCabin(c) : enterCabin(c)));
     },
     reset(P) {
-      P.cups.forEach((c) => (c.visible = true));
+      P.state = 'out';
+      P.inside = 0;
+      P.door.rotation.y = 0;
+      P.dnd.visible = false;
+      P.clock.visible = false;
+      P.lampTarget = 1;
+      P.curtTarget = 0;
     },
     async arrive(c) {
-      const P = c.P;
-      await c.goBoth([-2.85, 1.35], [-1.95, 1.35]);
-      c.face(c.A, PI);
-      c.face(c.J, PI);
-      c.say(c.J, '¡Saliste temprano! ¿Un cafecito? ☕', 2400);
-      c.act(c.J, 'point', 1.2);
-      await c.wait(1600);
-      P.cups.forEach((cup) => (cup.visible = false));
-      c.A.hold(cupItem('#FCE0E8'));
-      c.J.hold(cupItem());
-      c.fx.sparkles(c.W(-2.4, 1.8, 0.2), 12);
-      c.audio.chime();
-      await c.wait(900);
-      await c.goBoth([1.65, 0.3], [2.75, 0.3]);
-      c.A.setBase('sit');
-      c.J.setBase('sit');
-      c.face(c.A, 0);
-      c.face(c.J, 0);
-      await c.wait(600);
-      c.act(c.A, 'drink', 1.6);
-      c.act(c.J, 'drink', 1.6);
-      P.petals = 6;
-      await c.wait(1700);
-      c.say(c.A, 'El mejor plan antes del ballet 💕', 2600);
-      c.A.leanDir = -1;
-      c.act(c.A, 'lean', 3);
-      c.fx.hearts(c.mid(2.0), 6);
-      c.audio.hearts();
-      await c.wait(2400);
+      await c.goBoth([-0.6, 2.6], [0.6, 2.6]);
+      c.faceEach();
+      c.say(c.J, 'Si te dan permiso… te tengo para mí solito un rato 😏', 2800);
+      c.act(c.J, 'wave', 1.2);
+      await c.wait(2600);
+      c.say(c.A, 'Entonces apúrate, que el ballet no espera 🙈', 2600);
+      c.act(c.A, 'laugh', 1.4);
+      await c.wait(2300);
+      await enterCabin(c);
+      await c.wait(4500);
+      await exitCabin(c);
+      c.say(c.A, 'Ahora sí… ¡vamos al ballet! 🩰', 2400);
+      c.act(c.A, 'jump', 1);
+      await c.wait(2000);
+      c.say(c.J, 'Mejor previa, imposible 😌', 2400);
+      c.A.leanTo(c.J.root.position);
+      c.act(c.A, 'lean', 2.4);
+      await c.wait(2200);
     },
     actions: [
-      { icon: '☕', label: 'Brindar con cafecito', run: async (c) => {
-        if (!c.A.heldR) { c.P.cups.forEach((cup) => (cup.visible = false)); c.A.hold(cupItem('#FCE0E8')); c.J.hold(cupItem()); }
-        c.act(c.A, 'drink', 1.6);
-        c.act(c.J, 'drink', 1.6);
-        c.fx.sparkles(c.mid(2), 10);
-        c.audio.chime();
-      } },
-      { icon: '🌸', label: 'Lluvia de pétalos', run: async (c) => { c.P.petals = 6; c.audio.chime(); } },
-      { icon: '💞', label: 'Recostarse', run: async (c) => {
-        c.A.leanDir = c.A.root.position.x < c.J.root.position.x ? -1 : 1;
-        c.act(c.A, 'lean', 3);
-        c.fx.hearts(c.mid(2), 7);
-        c.audio.hearts();
-      } }
+      { icon: '🔒', label: 'Entrar y cerrar la puerta', run: (c) => enterCabin(c) },
+      {
+        icon: '💡', label: 'Bajar / subir las luces', run: async (c) => {
+          c.P.lampTarget = c.P.lampTarget > 0.5 ? 0.2 : 1;
+          c.P.curtTarget = c.P.lampTarget < 0.5 ? 1 : 0;
+          c.theme(c.P.lampTarget < 0.5 ? 'sunset' : 'afternoon');
+          c.audio.chime();
+        }
+      },
+      {
+        icon: '💞', label: 'Un ratito más', run: async (c) => {
+          const P = c.P;
+          P.inside = Math.max(P.inside, 0) + 4;
+          for (let i = 0; i < 3; i++) c.fx.hearts(c.W(P.chimney.x, P.chimney.y, P.chimney.z), 3, { size: 0.26, spread: 0.8 });
+          c.audio.hearts();
+        }
+      },
+      {
+        icon: '🩰', label: 'Salir rumbo al ballet', run: async (c) => {
+          await exitCabin(c);
+          c.say(c.A, 'Ahora sí… ¡vamos al ballet! 🩰', 2000);
+          await c.wait(1600);
+          c.ui.goTo(2);
+        }
+      }
     ]
   });
 
@@ -417,7 +516,7 @@
   STOPS.push({
     id: 'ballet', chip: 'Cascanueces', date: '09 DIC', emoji: '🩰', tier: 'high',
     title: 'Ballet · El Cascanueces', tag: 'Fecha especial ★',
-    desc: 'Nuestra noche de ballet: telón de terciopelo, la bailarina, el Cascanueces y nieve mágica cayendo sobre el escenario.',
+    desc: 'Nuestra noche de ballet: Uno de los eventos más importantes para nosotros, una tradicion que me da gusto compartir contigo esta navidad.',
     row: 1, x: 0, zOff: -9, fp: [17, 11, -1], zone: [9.5, 6.5, '#EEE6FB'], theme: 'evening', labelY: 11.4,
     cam: { t: [0, 2.9, 2.2], o: [2.6, 4.4, 14] },
     build(g, P) {
@@ -521,10 +620,10 @@
       await c.goBoth([-0.6, 5.6], [0.6, 5.6]);
       c.faceEach();
       await c.wait(300);
-      c.say(c.A, '¡Llegamos! El Cascanueces 🩰', 2400);
+      c.say(c.A, '¡No puedo creer que estemos aquí! 🩰', 2400);
       c.act(c.A, 'jump', 1);
       await c.wait(2000);
-      c.say(c.J, 'Para la bailarina más linda ✨', 2400);
+      c.say(c.J, 'La función es linda, pero yo te miro a ti ✨', 2400);
       c.act(c.J, 'bow', 1.2);
       await c.wait(2200);
       c.face(c.A, PI);
@@ -543,41 +642,49 @@
       await c.wait(300);
       c.act(c.A, 'spin', 1.8);
       c.fx.sparkles(c.head(c.A, -0.6), 20);
-      c.say(c.A, '¡Me siento bailarina! 💫', 2400);
+      c.say(c.A, '¡Mira, me salió la pirueta! 💫', 2400);
       await c.wait(1900);
       c.act(c.J, 'clap', 1.8);
       c.fx.hearts(c.mid(2.2), 6);
       c.audio.hearts();
       await c.wait(1600);
+      c.say(c.J, 'Tan bonita como siempre, mi amor ♥', 2400);
+      await c.wait(2000);
     },
     async auto(c) {
       await STOPS[2].actions[1].run(c);
       await c.wait(2500);
     },
     actions: [
-      { icon: '🎭', label: 'Abrir / cerrar telón', run: async (c) => {
-        c.P.curtTarget = c.P.curtTarget ? 0 : 1;
-        if (c.P.curtTarget) { c.audio.ballet(); c.fx.sparkles(c.W(0, 3.2, 1), 24, { speed: 3.5 }); }
-      } },
-      { icon: '🩰', label: '¡Que empiece el baile!', key: 'baile', run: async (c) => {
-        c.P.curtTarget = 1;
-        c.P.dance = 6.5;
-        c.P.snow = 6.5;
-        c.audio.ballet();
-        c.face(c.A, PI);
-        c.face(c.J, PI);
-        c.act(c.A, 'clap', 2.5);
-        c.act(c.J, 'clap', 2.5);
-      } },
+      {
+        icon: '🎭', label: 'Abrir / cerrar telón', run: async (c) => {
+          c.P.curtTarget = c.P.curtTarget ? 0 : 1;
+          if (c.P.curtTarget) { c.audio.ballet(); c.fx.sparkles(c.W(0, 3.2, 1), 24, { speed: 3.5 }); }
+        }
+      },
+      {
+        icon: '🩰', label: '¡Que empiece el baile!', key: 'baile', run: async (c) => {
+          c.P.curtTarget = 1;
+          c.P.dance = 6.5;
+          c.P.snow = 6.5;
+          c.audio.ballet();
+          c.face(c.A, PI);
+          c.face(c.J, PI);
+          c.act(c.A, 'clap', 2.5);
+          c.act(c.J, 'clap', 2.5);
+        }
+      },
       { icon: '❄️', label: 'Nieve mágica', run: async (c) => { c.P.snow = 5; c.fx.snow(c.mid(0), 5, 4, 3.6, 70); c.audio.chime(); } },
-      { icon: '💫', label: 'Pirueta de Anita', run: async (c) => {
-        c.faceCam();
-        c.act(c.A, 'spin', 1.8);
-        c.fx.sparkles(c.head(c.A, -0.6), 20);
-        c.audio.ballet();
-        await c.wait(600);
-        c.act(c.J, 'clap', 1.8);
-      } },
+      {
+        icon: '💫', label: 'Pirueta de Anita', run: async (c) => {
+          c.faceCam();
+          c.act(c.A, 'spin', 1.8);
+          c.fx.sparkles(c.head(c.A, -0.6), 20);
+          c.audio.ballet();
+          await c.wait(600);
+          c.act(c.J, 'clap', 1.8);
+        }
+      },
       { icon: '🙇', label: 'Reverencia', run: async (c) => { c.faceCam(); c.act(c.A, 'bow', 1.4); c.act(c.J, 'bow', 1.4); c.audio.chime(); } }
     ]
   });
@@ -586,7 +693,7 @@
   STOPS.push({
     id: 'seoul', chip: 'Cumpleaños', date: '10 DIC', emoji: '🎂', tier: 'birthday',
     title: '¡Cumpleaños de Anita! · Seoul Garden El Original', tag: 'Su día ♥ Fecha principal',
-    desc: 'El 10 de diciembre es SU día. Almorzamos en Seoul Garden El Original: parrilla coreana, banchan, coronita y muchos mimos para la cumpleañera.',
+    desc: 'El 10 de diciembre es tu cumpleaños, un dia muy especial para ti y me gustaria compartirlo contigo en un almuerzo en Seoul Garden El Original que es un lugar muy lindo que se que te gustaria comer ahi: parrilla coreana, banchan y muchos mimos para la cumpleañera. ',
     row: 2, x: -7, zOff: -8.5, fp: [12, 8, -0.4], zone: [8.5, 6, '#FFF0E0'], theme: 'noon', labelY: 6.6,
     cam: { t: [0, 1.4, 4.0], o: [-1.4, 4.2, 9.6] },
     build(g, P) {
@@ -692,22 +799,22 @@
       c.face(c.A, PI / 2);
       c.face(c.J, -PI / 2);
       await c.wait(600);
-      c.say(c.J, '¡Feliz cumpleaños, mi amor! 🎂', 2600);
+      c.say(c.J, '¡Feliz cumpleaños, Anita! Hoy todo es para ti 🎂', 2600);
       c.act(c.J, 'cheer', 1.4);
       c.fx.confetti(c.W(0, 2.0, 4.4), 60, { up: 5, spread: 2.2 });
       c.audio.chime();
       await c.wait(1600);
       await crownOn(c);
-      c.say(c.A, '¡Gracias! Me siento reina 👑', 2400);
+      c.say(c.A, '¿Coronita y todo? ¡Me consientes mucho! 👑', 2400);
       await c.wait(2400);
       STOPS[3].actions[0].run(c);
-      c.say(c.J, 'La primera carne es para la cumpleañera 🥩', 2800);
+      c.say(c.J, 'El primer pedacito de la parrilla es de la cumpleañera 🥩', 2800);
       await c.wait(2000);
       c.act(c.J, 'give', 1.2);
       await c.wait(700);
       c.act(c.A, 'eat', 2.4);
       await c.wait(1900);
-      c.say(c.A, '¡Riquísimo! 😋', 2000);
+      c.say(c.A, '¡Qué rico! Mejor almuerzo de cumpleaños 😋', 2000);
       c.fx.hearts(c.head(c.A, 0.2), 5);
       c.audio.hearts();
       await c.wait(1600);
@@ -717,62 +824,68 @@
       await c.wait(2200);
     },
     actions: [
-      { icon: '🔥', label: 'Asar carne', run: async (c) => {
-        c.P.grill = 6;
-        c.audio.sizzle();
-        c.fx.smoke(c.W(0, 1.1, 4.4), 5, { size: 0.06, rise: 1, grow: 1.6 });
-      } },
+      {
+        icon: '🔥', label: 'Asar carne', run: async (c) => {
+          c.P.grill = 6;
+          c.audio.sizzle();
+          c.fx.smoke(c.W(0, 1.1, 4.4), 5, { size: 0.06, rise: 1, grow: 1.6 });
+        }
+      },
       { icon: '👑', label: 'Coronita', run: (c) => crownOn(c) },
-      { icon: '🎁', label: 'Su regalo', key: 'regalo', run: async (c) => {
-        const P = c.P;
-        if (P.giftBusy) return;
-        P.giftBusy = true;
-        const g = P.gift;
-        const from = c.W(0, 1.0, 4.4);
-        const to = c.W(-1.0, 1.0, 4.4);
-        g.position.set(0, 1.0, 4.4);
-        g.userData.lid.position.y = 0.32;
-        g.userData.lid.rotation.z = 0;
-        c.say(c.J, 'Tengo algo para ti… 🎁', 2000);
-        c.act(c.J, 'give', 1.6);
-        await R.popIn(g, 0.6);
-        await R.tween(0.9, (k) => {
-          g.position.lerpVectors(from, to, k).sub(c.st.origin);
-          g.position.y += Math.sin(k * PI) * 0.6;
-        });
-        await R.tween(0.5, (k) => {
-          g.userData.lid.position.y = 0.32 + k * 0.6;
-          g.userData.lid.rotation.z = k * 0.9;
-        }, R.ease.out);
-        c.fx.hearts(c.W(-1.0, 1.5, 4.4), 12, { spread: 0.8 });
-        c.fx.sparkles(c.W(-1.0, 1.4, 4.4), 20);
-        c.audio.hearts();
-        c.act(c.A, 'cheer', 1.6);
-        c.say(c.A, '¡Ayyy, me encanta! 🥹', 2200);
-        await c.wait(2200);
-        await R.tween(0.4, (k) => g.scale.setScalar(Math.max(0.0001, 1 - k)));
-        g.visible = false;
-        P.giftBusy = false;
-      } },
+      {
+        icon: '🎁', label: 'Su regalo', key: 'regalo', run: async (c) => {
+          const P = c.P;
+          if (P.giftBusy) return;
+          P.giftBusy = true;
+          const g = P.gift;
+          const from = c.W(0, 1.0, 4.4);
+          const to = c.W(-1.0, 1.0, 4.4);
+          g.position.set(0, 1.0, 4.4);
+          g.userData.lid.position.y = 0.32;
+          g.userData.lid.rotation.z = 0;
+          c.say(c.J, 'Cierra los ojos… tengo algo para ti 🎁', 2000);
+          c.act(c.J, 'give', 1.6);
+          await R.popIn(g, 0.6);
+          await R.tween(0.9, (k) => {
+            g.position.lerpVectors(from, to, k).sub(c.st.origin);
+            g.position.y += Math.sin(k * PI) * 0.6;
+          });
+          await R.tween(0.5, (k) => {
+            g.userData.lid.position.y = 0.32 + k * 0.6;
+            g.userData.lid.rotation.z = k * 0.9;
+          }, R.ease.out);
+          c.fx.hearts(c.W(-1.0, 1.5, 4.4), 12, { spread: 0.8 });
+          c.fx.sparkles(c.W(-1.0, 1.4, 4.4), 20);
+          c.audio.hearts();
+          c.act(c.A, 'cheer', 1.6);
+          c.say(c.A, '¡Ay, no! ¡Me encantaaa! 🥹', 2200);
+          await c.wait(2200);
+          await R.tween(0.4, (k) => g.scale.setScalar(Math.max(0.0001, 1 - k)));
+          g.visible = false;
+          P.giftBusy = false;
+        }
+      },
       { icon: '💌', label: 'Cartita de cumpleaños', run: async (c) => { c.ui.letter(); c.audio.chime(); } },
-      { icon: '🎈', label: 'Soltar un globo', run: async (c) => {
-        const b = c.P.balloons.find((x) => !x.userData.flying);
-        if (!b) return;
-        b.userData.flying = true;
-        const y0 = b.position.y;
-        c.audio.pop();
-        c.say(c.A, '¡Un deseo al cielo! 🎈', 2000);
-        await R.tween(6, (k) => {
-          b.position.y = y0 + k * 16;
-          b.rotation.z = Math.sin(k * 20) * 0.15;
-        }, R.ease.linear);
-        b.visible = false;
-        b.position.y = y0;
-        await new Promise((r) => setTimeout(r, 1500));
-        b.visible = true;
-        R.popIn(b, 0.5);
-        b.userData.flying = false;
-      } }
+      {
+        icon: '🎈', label: 'Soltar un globo', run: async (c) => {
+          const b = c.P.balloons.find((x) => !x.userData.flying);
+          if (!b) return;
+          b.userData.flying = true;
+          const y0 = b.position.y;
+          c.audio.pop();
+          c.say(c.A, '¡Un deseo al cielo! 🎈', 2000);
+          await R.tween(6, (k) => {
+            b.position.y = y0 + k * 16;
+            b.rotation.z = Math.sin(k * 20) * 0.15;
+          }, R.ease.linear);
+          b.visible = false;
+          b.position.y = y0;
+          await new Promise((r) => setTimeout(r, 1500));
+          b.visible = true;
+          R.popIn(b, 0.5);
+          b.userData.flying = false;
+        }
+      }
     ]
   });
 
@@ -835,7 +948,7 @@
       await c.goBoth([2.15, 2.5], [3.05, 2.5]);
       c.face(c.A, PI);
       c.face(c.J, PI);
-      c.say(c.A, '¿Un heladito de postre? 🍦', 2200);
+      c.say(c.A, '¿Y si cerramos con un heladito? 🍦', 2200);
       await c.wait(1500);
       c.A.hold(iceCreamItem('#F7A8C0'));
       c.J.hold(iceCreamItem('#BFE6CF'));
@@ -850,9 +963,9 @@
       await c.wait(500);
       c.act(c.A, 'eat', 2);
       c.act(c.J, 'eat', 2);
-      c.say(c.J, 'Un ratito más contigo, cumpleañera 🌅', 2800);
+      c.say(c.J, 'Todavía no quiero que termine tu día 🌅', 2800);
       await c.wait(2600);
-      c.A.leanDir = -1;
+      c.A.leanTo(c.J.root.position);
       c.act(c.A, 'lean', 3);
       c.fx.hearts(c.mid(2), 7);
       c.audio.hearts();
@@ -863,32 +976,40 @@
       await c.wait(1500);
     },
     actions: [
-      { icon: '🍦', label: 'Heladito', run: async (c) => {
-        if (!c.A.heldR) { c.A.hold(iceCreamItem('#F7A8C0')); c.J.hold(iceCreamItem('#BFE6CF')); }
-        c.act(c.A, 'eat', 2);
-        c.act(c.J, 'eat', 2);
-        c.fx.sparkles(c.mid(2), 10);
-        c.audio.chime();
-      } },
-      { icon: '📸', label: 'Foto del recuerdo', key: 'foto', run: async (c) => {
-        c.faceCam();
-        c.act(c.A, 'peace', 2.4);
-        c.act(c.J, 'peace', 2.4);
-        await c.ui.photo('10 · 12 · ¡Feliz cumple, Anita! ♥');
-      } },
-      { icon: '🦆', label: 'Saludar a los patitos', run: async (c) => {
-        c.P.hop = 2;
-        c.act(c.J, 'point', 1.4);
-        c.act(c.A, 'laugh', 1.6);
-        c.audio.pop();
-        c.say(c.A, '¡Cuac cuac! 🦆', 1800);
-      } },
-      { icon: '💞', label: 'Apapacho', run: async (c) => {
-        c.A.leanDir = c.A.root.position.x < c.J.root.position.x ? -1 : 1;
-        c.act(c.A, 'lean', 3);
-        c.fx.hearts(c.mid(2), 8);
-        c.audio.hearts();
-      } }
+      {
+        icon: '🍦', label: 'Heladito', run: async (c) => {
+          if (!c.A.heldR) { c.A.hold(iceCreamItem('#F7A8C0')); c.J.hold(iceCreamItem('#BFE6CF')); }
+          c.act(c.A, 'eat', 2);
+          c.act(c.J, 'eat', 2);
+          c.fx.sparkles(c.mid(2), 10);
+          c.audio.chime();
+        }
+      },
+      {
+        icon: '📸', label: 'Foto del recuerdo', key: 'foto', run: async (c) => {
+          c.faceCam();
+          c.act(c.A, 'peace', 2.4);
+          c.act(c.J, 'peace', 2.4);
+          await c.ui.photo('10 · 12 · ¡Feliz cumple, Anita! ♥');
+        }
+      },
+      {
+        icon: '🦆', label: 'Saludar a los patitos', run: async (c) => {
+          c.P.hop = 2;
+          c.act(c.J, 'point', 1.4);
+          c.act(c.A, 'laugh', 1.6);
+          c.audio.pop();
+          c.say(c.A, '¡Cuac cuac! 🦆', 1800);
+        }
+      },
+      {
+        icon: '💞', label: 'Apapacho', run: async (c) => {
+          c.A.leanTo(c.J.root.position);
+          c.act(c.A, 'lean', 3);
+          c.fx.hearts(c.mid(2), 8);
+          c.audio.hearts();
+        }
+      }
     ]
   });
 
@@ -896,7 +1017,7 @@
   STOPS.push({
     id: 'fiesta', chip: 'Celebración', date: '13 DIC', emoji: '🎉', tier: 'party',
     title: '¡Celebración del cumpleaños de Anita!', tag: 'Fiesta especial 🎉',
-    desc: 'Su cumpleaños fue el 10, pero el 13 lo celebramos en grande: luces, globos, confeti, pastel, fuegos artificiales… ¡y a soplar las velas!',
+    desc: 'Se que tu cumpleaños fue hace unos dias pero eso no impide que no podamos festejar juntos y con tu familia. Feliz dia amorcito',
     row: 3, x: 0, zOff: -9, fp: [12, 11, -0.5], zone: [8.5, 6.6, '#FBE3EE'], theme: 'party', labelY: 7.4,
     cam: { t: [0, 1.9, 1.0], o: [0, 4.8, 12.5] },
     build(g, P) {
@@ -977,7 +1098,7 @@
       // Focos de colores sobre la pista
       P.spots = ['#F7A8C0', '#CDBDF2', '#BFE6CF', '#FFE7A3'].map((col) => {
         const m = at(g, R.mesh(R.geo('spotDisc', () => new T.CircleGeometry(0.9, 28)), R.basic(col, { opacity: 0.4 }), false), 0, 0.335, 0, -PI / 2);
-        m.raycast = () => {};
+        m.raycast = () => { };
         return m;
       });
       P.discoSpeed = 0.6;
@@ -1003,7 +1124,7 @@
       c.faceCam();
       if (!c.A.crown.visible) crownOn(c);
       if (first) {
-        c.say(c.J, 'Cierra los ojitos… 🤫', 1800);
+        c.say(c.J, 'No mires todavía… 🤫', 1800);
         await c.wait(1500);
       }
       P.revealed = true;
@@ -1027,7 +1148,7 @@
       STOPS[5].actions[2].run(c);
       c.act(c.A, 'cheer', 2);
       c.act(c.J, 'cheer', 2);
-      c.ui.banner('¡Feliz Cumpleaños, Anita!', 'Tu día fue el 10 · hoy, 13, lo celebramos en grande 🎉', 4200);
+      c.ui.banner('¡Feliz Cumpleaños, Amor!', 'Aunque ya paso unos dias, hay que celebrarlo hoy amor', 4200);
       c.audio.hearts();
       await c.wait(2400);
       c.act(c.A, 'dance', 4);
@@ -1035,7 +1156,7 @@
       P.discoSpeed = 6;
       for (let i = 0; i < 3; i++) setTimeout(() => !c.token.cancelled && c.fx.firework(c.W(-4 + i * 4, 0.5, -4), 8 + i), i * 700);
       await c.wait(4000);
-      c.say(c.J, '¡Pide un deseo y sopla las velas! 🕯️', 3200);
+      c.say(c.J, 'Pide tu deseo, que yo me encargo de ayudar a cumplirlo 🕯️', 3200);
       c.highlight('velas');
     },
     async auto(c) {
@@ -1043,79 +1164,89 @@
       await c.wait(1500);
     },
     actions: [
-      { icon: '🕯️', label: 'Soplar las velas', key: 'velas', hero: true, run: async (c) => {
-        const P = c.P;
-        if (P.blowing) return;
-        if (P.candlesOut) relight(P);
-        P.blowing = true;
-        c.ui.unhighlight();
-        try {
-          const cakeAt = c.W(0, 0, 0.2);
-          await c.go(c.A, -0.6, 1.35, 0.3);
-          c.face(c.A, cakeAt);
-          c.go(c.J, 1.3, 1.6, 0.3).then(() => c.J.face(cakeAt)).catch(() => {});
-          c.say(c.A, 'Pido un deseo… ✨', 1800);
-          await c.wait(1500);
-          c.act(c.A, 'blow', 1.2);
-          c.audio.blowCandles();
-          await c.wait(450);
-          P.flames.forEach((f) => R.tween(0.35, (k) => f.scale.setScalar(Math.max(0.0001, 1 - k))).then(() => (f.visible = false)));
-          c.fx.smoke(c.W(0, 2.85, 0.2), 8, { size: 0.07, rise: 0.8, spread: 0.4 });
-          P.candlesOut = true;
-          await c.wait(700);
-          for (let i = 0; i < 7; i++) {
-            setTimeout(() => {
-              if (c.token.cancelled) return;
-              const a = (i / 7) * PI * 2;
-              c.fx.firework(c.W(Math.cos(a) * 6, 0.5, -1 + Math.sin(a) * 4), 8 + (i % 3) * 1.5);
-            }, i * 380);
+      {
+        icon: '🕯️', label: 'Soplar las velas', key: 'velas', hero: true, run: async (c) => {
+          const P = c.P;
+          if (P.blowing) return;
+          if (P.candlesOut) relight(P);
+          P.blowing = true;
+          c.ui.unhighlight();
+          try {
+            const cakeAt = c.W(0, 0, 0.2);
+            await c.go(c.A, -0.6, 1.35, 0.3);
+            c.face(c.A, cakeAt);
+            c.go(c.J, 1.3, 1.6, 0.3).then(() => c.J.face(cakeAt)).catch(() => { });
+            c.say(c.A, 'Ya sé qué voy a pedir… ✨', 1800);
+            await c.wait(1500);
+            c.act(c.A, 'blow', 1.2);
+            c.audio.blowCandles();
+            await c.wait(450);
+            P.flames.forEach((f) => R.tween(0.35, (k) => f.scale.setScalar(Math.max(0.0001, 1 - k))).then(() => (f.visible = false)));
+            c.fx.smoke(c.W(0, 2.85, 0.2), 8, { size: 0.07, rise: 0.8, spread: 0.4 });
+            P.candlesOut = true;
+            await c.wait(700);
+            for (let i = 0; i < 7; i++) {
+              setTimeout(() => {
+                if (c.token.cancelled) return;
+                const a = (i / 7) * PI * 2;
+                c.fx.firework(c.W(Math.cos(a) * 6, 0.5, -1 + Math.sin(a) * 4), 8 + (i % 3) * 1.5);
+              }, i * 380);
+            }
+            c.fx.confetti(c.W(0, 2.6, 0.6), 90, { up: 6, spread: 3.2 });
+            c.faceCam();
+            c.act(c.A, 'cheer', 2.2);
+            c.act(c.J, 'cheer', 2.2);
+            c.ui.banner('🎂 ¡Feliz Cumpleaños, Anita! 🎂', 'Que este año te sonría tanto como tú me sonríes ♥', 4200);
+            await c.wait(2400);
+            await c.goBoth([-0.45, 2.3], [0.45, 2.3], 0.3);
+            await hug(c, 2400);
+          } finally {
+            P.blowing = false;
           }
-          c.fx.confetti(c.W(0, 2.6, 0.6), 90, { up: 6, spread: 3.2 });
-          c.faceCam();
-          c.act(c.A, 'cheer', 2.2);
-          c.act(c.J, 'cheer', 2.2);
-          c.ui.banner('🎂 ¡Feliz Cumpleaños, Anita! 🎂', 'Que se cumplan todos tus deseos ♥', 4200);
-          await c.wait(2400);
-          await c.goBoth([-0.45, 2.3], [0.45, 2.3], 0.3);
-          await hug(c, 2400);
-        } finally {
-          P.blowing = false;
         }
-      } },
-      { icon: '🎆', label: 'Fuegos artificiales', run: async (c) => {
-        for (let i = 0; i < 5; i++) setTimeout(() => c.fx.firework(c.W((Math.random() - 0.5) * 12, 0.5, -3 - Math.random() * 3), 8 + Math.random() * 3), i * 300);
-        c.act(c.A, 'cheer', 1.6);
-        c.act(c.J, 'point', 1.6);
-      } },
-      { icon: '🎉', label: 'Confeti', run: async (c) => {
-        c.P.cannons.forEach((cn, i) => {
-          const sx = i ? 1 : -1;
-          c.fx.confetti(c.W(sx * 4.2, 0.9, 3.0), 70, { up: 7.5, spread: 1.6, dir: new T.Vector3(-sx * 2.2, 0, -0.8) });
-          R.tween(0.3, (k) => cn.scale.set(1, 1 - Math.sin(k * PI) * 0.3, 1));
-        });
-        c.audio.pop();
-        setTimeout(() => c.audio.pop(), 120);
-      } },
-      { icon: '💃', label: '¡A bailar!', run: async (c) => {
-        c.faceEach();
-        c.act(c.A, 'dance', 4);
-        c.act(c.J, 'dance', 4);
-        c.P.discoSpeed = 6;
-        c.fx.sparkles(c.W(0, 4.2, -2.2), 30, { speed: 4 });
-        c.audio.ballet();
-      } },
-      { icon: '🎁', label: 'Abrir regalos', run: async (c) => {
-        c.P.gifts.forEach((gf, i) => {
-          const lid = gf.userData.lid;
-          const y0 = lid.userData.y0 ?? (lid.userData.y0 = lid.position.y);
-          setTimeout(() => {
-            R.tween(0.5, (k) => { lid.position.y = y0 + Math.sin(k * PI) * 0.5; lid.rotation.z = Math.sin(k * PI) * 0.6; });
-            c.fx.hearts(gf.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, 0.4, 0)), 5);
-            c.audio.pop();
-          }, i * 300);
-        });
-        c.act(c.A, 'cheer', 1.4);
-      } },
+      },
+      {
+        icon: '🎆', label: 'Fuegos artificiales', run: async (c) => {
+          for (let i = 0; i < 5; i++) setTimeout(() => c.fx.firework(c.W((Math.random() - 0.5) * 12, 0.5, -3 - Math.random() * 3), 8 + Math.random() * 3), i * 300);
+          c.act(c.A, 'cheer', 1.6);
+          c.act(c.J, 'point', 1.6);
+        }
+      },
+      {
+        icon: '🎉', label: 'Confeti', run: async (c) => {
+          c.P.cannons.forEach((cn, i) => {
+            const sx = i ? 1 : -1;
+            c.fx.confetti(c.W(sx * 4.2, 0.9, 3.0), 70, { up: 7.5, spread: 1.6, dir: new T.Vector3(-sx * 2.2, 0, -0.8) });
+            R.tween(0.3, (k) => cn.scale.set(1, 1 - Math.sin(k * PI) * 0.3, 1));
+          });
+          c.audio.pop();
+          setTimeout(() => c.audio.pop(), 120);
+        }
+      },
+      {
+        icon: '💃', label: '¡A bailar!', run: async (c) => {
+          c.faceEach();
+          c.act(c.A, 'dance', 4);
+          c.act(c.J, 'dance', 4);
+          c.P.discoSpeed = 6;
+          c.fx.sparkles(c.W(0, 4.2, -2.2), 30, { speed: 4 });
+          c.audio.ballet();
+        }
+      },
+      {
+        icon: '🎁', label: 'Abrir regalos', run: async (c) => {
+          c.P.gifts.forEach((gf, i) => {
+            const lid = gf.userData.lid;
+            const y0 = lid.userData.y0 ?? (lid.userData.y0 = lid.position.y);
+            setTimeout(() => {
+              R.tween(0.5, (k) => { lid.position.y = y0 + Math.sin(k * PI) * 0.5; lid.rotation.z = Math.sin(k * PI) * 0.6; });
+              c.fx.hearts(gf.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, 0.4, 0)), 5);
+              c.audio.pop();
+            }, i * 300);
+          });
+          c.act(c.A, 'cheer', 1.4);
+        }
+      },
       { icon: '🔁', label: 'Prender las velas', run: async (c) => { relight(c.P); c.fx.sparkles(c.W(0, 2.8, 0.2), 14); c.audio.chime(); } }
     ]
   });
@@ -1130,9 +1261,9 @@
 
   // ---------------------------------------------------------------- 6. 17/12 Cine (función 1)
   STOPS.push({
-    id: 'cine17', chip: 'Doomsday', date: '17 DIC', emoji: '🍿', tier: 'movie',
+    id: 'cine17', chip: 'Doomsday', date: '17 DIC', emoji: '🍫', tier: 'movie',
     title: 'Cine · Doomsday (función 1)', tag: 'Peli juntos 🎬',
-    desc: 'Primera función de Doomsday: luces de estreno, entradas, canchita y nervios de película.',
+    desc: 'Primera función de Doomsday: luces de estreno, entradas, chocolates y nervios de película.',
     row: 4, x: -9, zOff: -8.5, fp: [10, 7, -0.6], zone: [6.5, 4.8, '#E6E8FA'], theme: 'night', labelY: 8.2,
     cam: { t: [0, 2.4, 2.4], o: [-2.2, 4.4, 12.5] },
     build(g, P) {
@@ -1181,11 +1312,11 @@
         at(g, box(1.0, 1.4, 0.06, C.gold, { r: 0.03 }), x, 1.6, 1.12);
         at(g, sign([{ t: '', s: 10 }, { t: 'DOOMSDAY', s: 30, w: 700, c: '#FFFFFF' }, { t: '17 · 12', s: 26, c: '#FFE7A3' }], 0.9, 1.3, { ppu: 200, draw: posterDraw, dy: 70 }), x, 1.6, 1.16);
       }
-      // Balde gigante de canchita en el techo
+      // Caja gigante de bombones en el techo
       const pb = at(g, new T.Group(), 3.0, 4.6, -1.2);
       at(pb, cyl(0.85, 0.65, 1.4, stripeMat(), 24), 0, 0.7, 0);
       const prnd = R.rng(8);
-      for (let i = 0; i < 16; i++) at(pb, ico(0.22, i % 4 ? '#FFF6DE' : '#FFE08A', { detail: 0 }), (prnd() - 0.5) * 1.2, 1.45 + prnd() * 0.35, (prnd() - 0.5) * 1.2);
+      for (let i = 0; i < 16; i++) at(pb, sphere(0.22, ['#7A4A3A', '#9C5F45', '#5E3A2E', '#F7A8C0'][i % 4], { seg: 10 }), (prnd() - 0.5) * 1.2, 1.45 + prnd() * 0.35, (prnd() - 0.5) * 1.2);
       clickable(pb, (c) => STOPS[6].actions[1].run(c));
       // Alfombra roja y cordones
       at(g, box(2.2, 0.03, 4.6, '#E9879F'), 0, 0.02, 3.6);
@@ -1207,7 +1338,7 @@
           return cg;
         });
         const beam = at(pv, new T.Mesh(geo, R.basic('#FFF3C4', { opacity: 0.12, side: T.DoubleSide })), 0, 0.3, 0);
-        beam.raycast = () => {};
+        beam.raycast = () => { };
         return pv;
       });
       P.show = 0;
@@ -1229,7 +1360,7 @@
       c.face(c.A, PI);
       c.face(c.J, PI);
       P.show = 4;
-      c.say(c.A, '¡Doomsday! Por fin 🤩', 2200);
+      c.say(c.A, '¡Por fin llegó el estreno! 🤩', 2200);
       c.act(c.A, 'jump', 1);
       await c.wait(1700);
       await STOPS[6].actions[0].run(c);
@@ -1238,41 +1369,49 @@
       await c.wait(1500);
     },
     actions: [
-      { icon: '🎟️', label: 'Comprar entradas', run: async (c) => {
-        await c.go(c.J, -2.6, 3.1);
-        c.face(c.J, PI);
-        c.act(c.J, 'give', 0.9);
-        c.audio.pop();
-        await c.wait(900);
-        c.J.hold(ticketsItem());
-        c.fx.sparkles(c.head(c.J, -0.8), 10);
-        await c.go(c.J, 0.5, 4.3);
-        c.faceEach();
-        c.say(c.J, 'Dos entradas para el 17 🎟️', 2200);
-        c.act(c.J, 'give', 1.2);
-        await c.wait(1200);
-        c.J.drop('R');
-        c.A.hold(ticketsItem(), 'L');
-        c.act(c.A, 'laugh', 1.2);
-        c.audio.chime();
-      } },
-      { icon: '🍿', label: 'Canchita', run: async (c) => {
-        c.fx.popcorn(c.W(3.0, 6.4, -1.2), 30, 0);
-        c.audio.pop();
-        setTimeout(() => c.audio.pop(), 150);
-        if (!c.J.heldR) c.J.hold(popcornItem());
-        c.act(c.J, 'eat', 1.8);
-        c.act(c.A, 'cheer', 1.4);
-        c.say(c.A, '¡Canchita! 🍿', 1600);
-      } },
-      { icon: '🔦', label: 'Luces de estreno', run: async (c) => {
-        c.P.show = 5;
-        c.fx.sparkles(c.W(0, 4.5, 2.2), 30, { speed: 4 });
-        c.audio.chime();
-        c.faceCam();
-        c.act(c.A, 'peace', 1.8);
-        c.act(c.J, 'wave', 1.8);
-      } }
+      {
+        icon: '🎟️', label: 'Comprar entradas', run: async (c) => {
+          await c.go(c.J, -2.6, 3.1);
+          c.face(c.J, PI);
+          c.act(c.J, 'give', 0.9);
+          c.audio.pop();
+          await c.wait(900);
+          c.J.hold(ticketsItem());
+          c.fx.sparkles(c.head(c.J, -0.8), 10);
+          await c.go(c.J, 0.5, 4.3);
+          c.faceEach();
+          c.say(c.J, 'Dos entradas: tú y yo, como siempre 🎟️', 2200);
+          c.act(c.J, 'give', 1.2);
+          await c.wait(1200);
+          c.J.drop('R');
+          c.A.hold(ticketsItem(), 'L');
+          c.act(c.A, 'laugh', 1.2);
+          c.audio.chime();
+        }
+      },
+      {
+        icon: '🍫', label: 'Chocolates', run: async (c) => {
+          c.say(c.A, 'Yo quiero unos chocolates amorr!', 1600);
+          c.act(c.A, 'cheer', 1.4);
+          c.fx.chocolates(c.W(3.0, 6.4, -1.2), 30, 0);
+          c.audio.pop();
+          setTimeout(() => c.audio.pop(), 150);
+          await c.wait(1200);
+          c.act(c.J, 'give', 1.2);
+          if (!c.A.heldR) c.A.hold(chocolateItem());
+          c.act(c.A, 'eat', 1.8);
+        }
+      },
+      {
+        icon: '🔦', label: 'Luces de estreno', run: async (c) => {
+          c.P.show = 5;
+          c.fx.sparkles(c.W(0, 4.5, 2.2), 30, { speed: 4 });
+          c.audio.chime();
+          c.faceCam();
+          c.act(c.A, 'peace', 1.8);
+          c.act(c.J, 'wave', 1.8);
+        }
+      }
     ]
   });
 
@@ -1346,10 +1485,78 @@
     }
   }
 
+  // Tráiler de Doomsday en la pantalla del cine. El iframe de YouTube vive en una capa
+  // CSS3D detrás del lienzo; la pantalla se vuelve un "agujero" transparente para que
+  // se vea a través y la pareja y las butacas lo tapen como en una sala de verdad.
+  const TRAILER_ID = 'ygcH16d4v2w';
+  const CINE_VIEW = { t: [0, 2.9, -1.8], o: [0, 1.7, 12.5] };
+  const holeMat = new T.MeshBasicMaterial({ color: 0x000000, opacity: 0, blending: T.NoBlending, fog: false });
+  holeMat.userData.outlineParameters = { visible: false };
+
+  function startTrailer(P) {
+    stopTrailer(P);
+    const el = document.createElement('div');
+    el.className = 'cine-video';
+    const host = document.createElement('div');
+    el.appendChild(host);
+    const obj = new THREEX.CSS3DObject(el);
+    obj.position.copy(P.screen.position);
+    obj.scale.setScalar(7.2 / 1280);
+    P.screen.parent.add(obj);
+    P.screen.material = holeMat;
+    const v = { obj, player: null, ended: false, failed: false, paused: false };
+    v.send = (func) => v.player && v.player[func] && v.player[func]();
+    P.video = v;
+    R.loadYouTube()
+      .then((YT) => {
+        if (P.video !== v) return;
+        v.player = new YT.Player(host, {
+          videoId: TRAILER_ID,
+          width: '100%',
+          height: '100%',
+          playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1 },
+          events: {
+            onReady: (e) => e.target.playVideo(),
+            onStateChange: (e) => {
+              v.state = e.data;
+              if (e.data === YT.PlayerState.ENDED) v.ended = true;
+            },
+            onError: () => (v.failed = true)
+          }
+        });
+      })
+      .catch(() => (v.failed = true));
+  }
+
+  function stopTrailer(P) {
+    const v = P.video;
+    if (!v) return;
+    if (v.player && v.player.destroy) v.player.destroy();
+    v.obj.removeFromParent();
+    v.obj.element.remove();
+    P.screen.material = P.screenMat;
+    P.video = null;
+  }
+
+  // Reacciones de la pareja mientras corre el tráiler
+  const movieReactions = [
+    (c) => STOPS[7].actions[2].run(c),
+    (c) => {
+      c.say(c.J, 'Esa parte estuvo épica 🔥', 2000);
+      c.act(c.J, 'cheer', 1.2);
+    },
+    (c) => STOPS[7].actions[3].run(c),
+    (c) => {
+      c.say(c.A, 'Pásame otro chocolate 🍫', 2000);
+      if (!c.A.heldR) c.A.hold(chocolateItem());
+      c.act(c.A, 'eat', 1.8);
+    }
+  ];
+
   STOPS.push({
     id: 'cine20', chip: 'Doomsday', date: '20 DIC', emoji: '🎬', tier: 'movie',
     title: 'Cine · Doomsday (función 2)', tag: 'Peli juntos 🎬',
-    desc: '¡Otra vez Doomsday! Segunda función con más canchita, butacas cómodas y una pantalla gigante para los dos.',
+    desc: '¡Otra vez Doomsday! Segunda función con más chocolates, butacas cómodas y una pantalla gigante para los dos.',
     row: 4, x: 10, zOff: -8.5, fp: [12, 7.5, -0.6], zone: [7, 5, '#E3E6FA'], theme: 'night', labelY: 7.4,
     cam: { t: [0, 2.3, -0.4], o: [2.8, 4.0, 10.5] },
     build(g, P) {
@@ -1364,18 +1571,19 @@
       P.screenTex.colorSpace = T.SRGBColorSpace;
       const sm = new T.MeshBasicMaterial({ map: P.screenTex });
       sm.userData.outlineParameters = { visible: false };
+      P.screenMat = sm;
       P.screen = at(g, new T.Mesh(new T.PlaneGeometry(7.2, 3.86), sm), 0, 3.6, -2.79);
       clickable(P.screen, (c) => STOPS[7].actions[0].run(c));
       P.mode = 'idle';
       P.drawT = 0;
       for (const z of [0, 1.5]) for (const x of [-1.65, -0.55, 0.55, 1.65]) seat(g, x, z);
-      // Puesto de canchita
+      // Puesto de chocolates
       const stand = at(g, new T.Group(), -4.6, 0, 0.8);
       at(stand, box(1.2, 1.0, 0.8, '#FFE7A3', { r: 0.08 }), 0, 0.7, 0);
       at(stand, box(0.95, 0.7, 0.6, R.mat('#FFFFFF', { opacity: 0.35, noOutline: true })), 0, 1.55, 0);
       const srnd = R.rng(12);
-      for (let i = 0; i < 14; i++) at(stand, ico(0.08, '#FFF6DE', { detail: 0 }), (srnd() - 0.5) * 0.8, 1.25 + srnd() * 0.25, (srnd() - 0.5) * 0.5);
-      at(stand, sign([{ t: 'Canchita 🍿', s: 44, w: 700, c: '#C9587A' }], 1.1, 0.4, { bg: '#FFF6EA', radius: 14, ppu: 200 }), 0, 0.75, 0.41);
+      for (let i = 0; i < 14; i++) at(stand, sphere(0.08, i % 3 ? '#7A4A3A' : '#F7A8C0', { seg: 8 }), (srnd() - 0.5) * 0.8, 1.25 + srnd() * 0.25, (srnd() - 0.5) * 0.5);
+      at(stand, sign([{ t: 'Chocolates 🍫', s: 34, w: 700, c: '#C9587A' }], 1.16, 0.4, { bg: '#FFF6EA', radius: 14, ppu: 200 }), 0, 0.75, 0.41);
       clickable(stand, (c) => STOPS[7].actions[1].run(c));
       // Proyector con haz de luz
       at(g, cyl(0.06, 0.08, 2.6, '#8C7A8F', 8), 4.6, 1.3, 2.6);
@@ -1388,7 +1596,7 @@
       bg.translate(0, -len / 2, 0);
       bg.rotateX(-PI / 2);
       const beam = new T.Mesh(bg, R.basic('#FFF3C4', { opacity: 0.1, side: T.DoubleSide, unique: true }));
-      beam.raycast = () => {};
+      beam.raycast = () => { };
       P.beam.add(beam);
       P.beam.visible = false;
       P.beamAim = new T.Vector3(0, 3.6, -2.79);
@@ -1410,6 +1618,7 @@
       };
     },
     reset(P) {
+      stopTrailer(P);
       P.mode = 'idle';
       P.beam.visible = false;
     },
@@ -1422,58 +1631,102 @@
       c.face(c.A, PI);
       c.face(c.J, PI);
       await Promise.all([c.slide(c.A, -0.55, 1.5), c.slide(c.J, 0.55, 1.5)]);
-      c.A.hold(popcornItem());
+      c.A.hold(chocolateItem());
       c.say(c.J, '¡Segunda función! 🎬', 2000);
       await c.wait(1700);
-      c.say(c.A, '¡Con más canchita! 🍿', 2000);
+      c.say(c.A, '¡Con más chocolates! 🍫', 2000);
       await c.wait(1200);
       await STOPS[7].actions[0].run(c);
     },
     actions: [
-      { icon: '▶️', label: 'Ver la película', run: async (c) => {
-        const P = c.P;
-        if (P.mode === 'play') return;
-        P.mode = 'play';
-        P.beam.visible = true;
-        c.audio.chime();
-        c.act(c.A, 'eat', 3);
-        await c.wait(3200);
-        c.act(c.J, 'eat', 2);
-        await c.wait(1800);
-        await STOPS[7].actions[2].run(c);
-        await c.wait(2600);
-        P.mode = 'end';
-        P.beam.visible = false;
-        c.say(c.J, '¿Vemos la próxima juntos también? 😉', 2600);
-        c.act(c.A, 'laugh', 1.6);
-        c.fx.hearts(c.mid(2), 6);
-        c.audio.hearts();
-        await c.wait(2400);
-      } },
-      { icon: '🍿', label: 'Más canchita', run: async (c) => {
-        c.fx.popcorn(c.W(-4.6, 1.9, 0.8), 18, 0);
-        c.fx.popcorn(c.mid(1.6), 10, 0);
-        if (!c.A.heldR) c.A.hold(popcornItem());
-        c.act(c.A, 'eat', 1.8);
-        c.act(c.J, 'eat', 1.8);
-        c.audio.pop();
-      } },
-      { icon: '😱', label: '¡Escena épica!', run: async (c) => {
-        c.fx.sparkles(c.W(0, 3.6, -2.5), 40, { speed: 5 });
-        c.fx.popcorn(c.mid(1.6), 14, 0);
-        c.act(c.A, 'cheer', 1.4);
-        c.act(c.J, 'cheer', 1.4);
-        c.say(c.A, '¡¡Wooow!! 😱', 1600);
-        c.audio.pop();
-      } },
-      { icon: '🤗', label: 'Abrazo de cine', run: async (c) => {
-        c.A.leanDir = -1;
-        c.J.leanDir = 1;
-        c.act(c.A, 'lean', 3);
-        c.act(c.J, 'lean', 3);
-        c.fx.hearts(c.mid(2), 7);
-        c.audio.hearts();
-      } }
+      {
+        icon: '▶️', label: 'Ver / pausar la película', run: async (c) => {
+          const P = c.P;
+          if (P.mode === 'play') {
+            const v = P.video;
+            if (!v) return;
+            v.paused = !v.paused;
+            v.send(v.paused ? 'pauseVideo' : 'playVideo');
+            c.ui.toast(v.paused ? '⏸ Película en pausa' : '▶️ ¡Seguimos viendo!');
+            return;
+          }
+          P.mode = 'play';
+          P.beam.visible = true;
+          c.audio.chime();
+          // Por file:// YouTube no deja reproducir: ahí queda la pantalla animada de siempre
+          const trailer = location.protocol !== 'file:';
+          try {
+            if (trailer) {
+              startTrailer(P);
+              P.beam.visible = false;
+              c.audio.stopBgm();
+              c.view(CINE_VIEW);
+            }
+            c.say(c.J, 'Shhh… ¡ya empieza! 🤫', 2200);
+            c.act(c.A, 'eat', 3);
+            await c.wait(3200);
+            c.act(c.J, 'eat', 2);
+            await c.wait(1800);
+            if (trailer) {
+              // Hasta que termine el tráiler (o lo terminen), con reacciones de vez en cuando
+              let sec = 0;
+              while (P.video && !P.video.ended && !P.video.failed && sec < 300) {
+                await c.wait(1000);
+                if (P.video && !P.video.paused && ++sec % 16 === 0) movieReactions[(sec / 16 - 1) % movieReactions.length](c);
+              }
+            } else {
+              await STOPS[7].actions[2].run(c);
+              await c.wait(2600);
+            }
+          } finally {
+            stopTrailer(P);
+            c.view(null);
+            if (c.audio.enabled) c.audio.startBgm();
+          }
+          P.mode = 'end';
+          P.beam.visible = false;
+          c.say(c.J, '¿La próxima peli también conmigo? 😉', 2600);
+          c.act(c.A, 'laugh', 1.6);
+          c.fx.hearts(c.mid(2), 6);
+          c.audio.hearts();
+          await c.wait(2400);
+        }
+      },
+      {
+        icon: '🍫', label: 'Más chocolates', run: async (c) => {
+          c.fx.chocolates(c.W(-4.6, 1.9, 0.8), 18, 0);
+          c.fx.chocolates(c.mid(1.6), 10, 0);
+          if (!c.A.heldR) c.A.hold(chocolateItem());
+          c.act(c.A, 'eat', 1.8);
+          c.act(c.J, 'eat', 1.8);
+          c.audio.pop();
+        }
+      },
+      {
+        icon: '😱', label: '¡Escena épica!', run: async (c) => {
+          c.fx.sparkles(c.W(0, 3.6, -2.5), 40, { speed: 5 });
+          c.fx.chocolates(c.mid(1.6), 14, 0);
+          c.act(c.A, 'cheer', 1.4);
+          c.act(c.J, 'cheer', 1.4);
+          c.say(c.A, '¡¡Wooow!! 😱', 1600);
+          c.audio.pop();
+        }
+      },
+      {
+        icon: '🤗', label: 'Abrazo de cine', run: async (c) => {
+          c.A.leanTo(c.J.root.position);
+          c.J.leanTo(c.A.root.position);
+          c.act(c.A, 'lean', 3);
+          c.act(c.J, 'lean', 3);
+          c.fx.hearts(c.mid(2), 7);
+          c.audio.hearts();
+        }
+      },
+      {
+        icon: '⏹', label: 'Terminar la función', run: async (c) => {
+          if (c.P.video) c.P.video.ended = true;
+        }
+      }
     ]
   });
 
@@ -1508,7 +1761,7 @@
       await c.goBoth([-0.42, 3.3], [0.42, 3.3]);
       await hug(c, 2600);
       c.fx.hearts(c.W(0, 3, 0), 16, { spread: 2, size: 0.3 });
-      c.ui.banner('Continuará… ♥', 'Gracias por caminar esta ruta conmigo, Anita', 4600);
+      c.ui.banner('Continuará… ♥', 'Gracias por caminar conmigo, Anita. Lo que sigue lo escribimos juntos ♥', 4600);
       c.faceCam();
       c.act(c.A, 'wave', 1.8);
       c.act(c.J, 'wave', 1.8);

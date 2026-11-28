@@ -38,6 +38,10 @@
     labels.setSize(innerWidth, innerHeight);
     labels.domElement.className = 'labels-layer';
     stageEl.appendChild(labels.domElement);
+    const css3d = new X.CSS3DRenderer();
+    css3d.setSize(innerWidth, innerHeight);
+    css3d.domElement.className = 'css3d-layer';
+    stageEl.insertBefore(css3d.domElement, renderer.domElement);
 
     const scene = new T.Scene();
     const camera = new T.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 400);
@@ -258,7 +262,7 @@
     }
 
     // ------------------------------------------------------------ cámara
-    const rig = { mode: 'follow', stop: null, user: 0, overview: false, focus: null };
+    const rig = { mode: 'follow', stop: null, user: 0, overview: false, focus: null, view: null };
     controls.addEventListener('start', () => {
       rig.user = Infinity;
       rig.overview = false;
@@ -286,8 +290,9 @@
         tgt = new T.Vector3(0, 0, -2);
         off = new T.Vector3(0, 72, 58).multiplyScalar(innerWidth < innerHeight ? 1.5 : 1);
       } else if (rig.mode === 'stop' && rig.stop) {
-        tgt = rig.stop.origin.clone().add(V(rig.stop.cam.t));
-        off = V(rig.stop.cam.o).multiplyScalar(aspectScale());
+        const cam = rig.view || rig.stop.cam;
+        tgt = rig.stop.origin.clone().add(V(cam.t));
+        off = V(cam.o).multiplyScalar(aspectScale());
       } else {
         tgt = mid(1.1);
         off = DEFAULT_OFF.clone().multiplyScalar(aspectScale());
@@ -393,6 +398,12 @@
           J.face(a);
         },
         say,
+        theme: (name) => applyTheme(name),
+        // Cámara temporal dentro de la parada (null vuelve a la de siempre)
+        view: (cam) => {
+          rig.view = cam;
+          rig.user = 0;
+        },
         act: (ch, name, dur) => ch.act(name, dur),
         mid,
         head: (ch, dy = 0) => ch.root.position.clone().add(new T.Vector3(0, 2.2 + dy, 0)),
@@ -428,9 +439,11 @@
       rig.user = 0;
       rig.overview = false;
       rig.focus = null;
+      rig.view = null;
       ui.syncMapBtn();
       ui.select(i, 'walking');
       applyTheme(st.theme);
+      A.root.visible = J.root.visible = true;
       try {
         A.setBase('idle');
         J.setBase('idle');
@@ -621,6 +634,73 @@
       rig.user = 0;
       ui.syncMapBtn();
     });
+    // Música de fondo: "This Side of Paradise" (Coyote Theory) desde un reproductor de
+    // YouTube invisible. Las subidas oficiales no dejan reproducirse fuera de YouTube
+    // (error 150), así que se usan copias que sí lo permiten, en orden. Si ninguna
+    // funciona (file://, sin internet) suena la cajita musical de audio.js.
+    const SONG_IDS = ['QyebHNmKSCw', 'Ob4DDjHr3kg'];
+    let songIdx = 0;
+    const song = { player: null, loading: false, failed: location.protocol === 'file:', want: false, announced: false };
+    if (window.pastelAudio) {
+      const synthStart = audio.startBgm.bind(audio);
+      const synthStop = audio.stopBgm.bind(audio);
+      const fallback = () => {
+        song.failed = true;
+        if (song.want) synthStart();
+      };
+      const loadSong = () => {
+        if (song.loading || song.failed) return;
+        song.loading = true;
+        const host = document.createElement('div');
+        document.getElementById('bgm').appendChild(host);
+        R.loadYouTube()
+          .then((YT) => {
+            song.player = new YT.Player(host, {
+              videoId: SONG_IDS[0],
+              width: 200,
+              height: 120,
+              playerVars: { controls: 0, playsinline: 1, rel: 0 },
+              events: {
+                onReady: (e) => {
+                  e.target.setVolume(55);
+                  if (song.want) e.target.playVideo();
+                },
+                onStateChange: (e) => {
+                  // Al terminar vuelve a empezar
+                  if (e.data === YT.PlayerState.ENDED) {
+                    e.target.seekTo(0);
+                    e.target.playVideo();
+                  }
+                  if (e.data === YT.PlayerState.PLAYING && !song.announced) {
+                    song.announced = true;
+                    ui.toast('🎵 This Side of Paradise · Coyote Theory');
+                  }
+                },
+                onError: (e) => {
+                  if (++songIdx >= SONG_IDS.length) return fallback();
+                  if (song.want) e.target.loadVideoById(SONG_IDS[songIdx]);
+                  else e.target.cueVideoById(SONG_IDS[songIdx]);
+                }
+              }
+            });
+          })
+          .catch(fallback);
+      };
+      audio.startBgm = () => {
+        if (song.failed) synthStart();
+        else if (song.player && song.player.playVideo) song.player.playVideo();
+        else loadSong();
+        song.want = true;
+      };
+      audio.stopBgm = () => {
+        song.want = false;
+        synthStop();
+        if (song.player && song.player.pauseVideo) song.player.pauseVideo();
+      };
+      // Se prepara desde el inicio para que arranque apenas se active el sonido
+      loadSong();
+    }
+
     $('#btn-audio').addEventListener('click', () => {
       const on = audio.toggle();
       $('#btn-audio').textContent = on ? '🔊' : '🔇';
@@ -703,6 +783,7 @@
       camera.updateProjectionMatrix();
       renderer.setSize(innerWidth, innerHeight);
       labels.setSize(innerWidth, innerHeight);
+      css3d.setSize(innerWidth, innerHeight);
     }
     fitView();
     window.addEventListener('resize', fitView);
@@ -766,6 +847,7 @@
       updateLabels();
       effect.render(scene, camera);
       labels.render(scene, camera);
+      css3d.render(scene, camera);
     }
     frame();
 
