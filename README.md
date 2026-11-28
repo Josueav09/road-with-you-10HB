@@ -17,3 +17,30 @@ Mini simulación web interactiva en 2D ilustrado con colores pastel, hecha para 
 
 ## Cómo personalizar la cartita de cumpleaños
 Abre `index.html`, busca la sección `<!-- Secret Birthday Dedication Modal (10/12) -->` y edita el texto dentro de `<div class="letter-body">`.
+
+---
+
+## Versión 3D — `3d/index.html` (rama `feature/ruta-diciembre-3d`)
+
+Mundo 3D tipo diorama en colores pastel, hecho con **Three.js** (se carga desde CDN; no requiere instalar nada). Anita y Josué caminan tomados de la mano por un camino serpenteante y, en cada parada, se reproduce una pequeña escena animada con botones para interactuar.
+
+| Fecha | Parada | Qué pasa |
+|---|---|---|
+| — | Inicio | Salen de casa, saludan, abrazo, una flor para ella |
+| 09/12 ✨ | Antes del ballet *(plan flexible)* | Carrito de café, banca bajo los cerezos, lluvia de pétalos |
+| **09/12 ★** | **El Cascanueces** | Teatro con telón que se abre, bailarina y Cascanueces bailando, nieve mágica, pirueta de Anita |
+| **10/12 🎂** | **Cumpleaños · Seoul Garden El Original** | Restaurante coreano, parrilla con humo, coronita para Anita, regalo, cartita, globos |
+| 10/12 ✨ | Después del almuerzo *(plan flexible)* | Heladitos, arco de flores, patitos, **foto del recuerdo** descargable |
+| **13/12 🎉** | **Celebración** | Se encienden las luces, arco de globos, confeti, baile, **soplar las velas** → fuegos artificiales |
+| 17/12 🍿 | Doomsday (función 1) | Marquesina con luces, boletería, canchita |
+| 20/12 🎬 | Doomsday (función 2) | Butacas, pantalla animada, proyector |
+| ♥ | Continuará… | Abrazo final |
+
+**Cómo usarla:** abre `3d/index.html` en el navegador (doble clic funciona; necesita internet para cargar Three.js y las fuentes). Arrastra para girar la cámara, rueda/pellizco para acercar, toca a Anita, a Josué y los objetos. El botón **▶ Recorrido** recorre todas las paradas solo.
+
+**Personalizar:**
+- Cartita de cumpleaños: `3d/index.html`, bloque `<div class="letter-body">`.
+- Ropa, pelo y piel de los personajes: `R.LOOKS` al inicio de `3d/js/characters.js`.
+- Textos, diálogos y animaciones de cada parada: `3d/js/stops.js`.
+
+Archivos: `js/core.js` (materiales y utilidades), `js/world.js` (isla, camino, árboles), `js/characters.js` (personajes y animaciones), `js/stops.js` (paradas), `js/fx.js` (partículas), `js/main.js` (cámara, recorrido, interfaz). Reutiliza `audio.js` de la raíz para la música.

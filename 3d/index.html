@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nuestra Ruta 3D · Anita &amp; Josué</title>
+  <meta name="description" content="Mini simulación 3D interactiva: Anita y Josué recorren juntos sus planes de diciembre — El Cascanueces, su cumpleaños en Seoul Garden, la celebración y Doomsday." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-heart">♥</span>
+      <div class="brand-text"><b>Nuestra Ruta</b><small>Anita &amp; Josué · Diciembre</small></div>
+    </div>
+    <div class="hud-actions">
+      <button id="btn-tour" class="pill-btn" title="Recorrer todas las paradas"><span id="tour-icon">▶</span><span id="tour-label">Recorrido</span></button>
+      <button id="btn-map" class="icon-btn" title="Ver todo el mapa">🗺️</button>
+      <button id="btn-cam" class="icon-btn" title="Volver a centrar la cámara">🎥</button>
+      <button id="btn-audio" class="icon-btn" title="Música y sonidos">🔇</button>
+    </div>
+  </header>
+
+  <aside id="card" data-tier="start">
+    <button id="card-toggle" aria-label="Mostrar u ocultar detalles">▾</button>
+    <div class="card-head">
+      <span id="card-emoji">🏡</span>
+      <span id="card-date" class="date-badge">DIC</span>
+      <span id="card-tag" class="tag"></span>
+    </div>
+    <h1 id="card-title">Nuestra Ruta</h1>
+    <p id="card-desc"></p>
+    <div id="card-actions"></div>
+    <div class="card-nav">
+      <button id="btn-prev">‹ Anterior</button>
+      <button id="btn-next">Siguiente ›</button>
+    </div>
+  </aside>
+
+  <nav id="timeline" aria-label="Paradas de la ruta"></nav>
+
+  <div id="celebration" aria-live="polite"><h2></h2><p></p></div>
+  <div id="flash"></div>
+  <div id="toast"></div>
+
+  <!-- ============ Cartita de cumpleaños (edita el texto a tu gusto) ============ -->
+  <div class="modal" id="letter">
+    <div class="letter-card">
+      <div class="letter-seal">♥</div>
+      <h3>Para Anita 🎂</h3>
+      <div class="letter-body">
+        <p>¡Feliz cumpleaños, mi amor!</p>
+        <p>Gracias por cada plan, cada risa y cada paso de esta ruta juntos. Este diciembre quiero llenarlo de momentos bonitos contigo: el ballet, tu almuerzo de cumpleaños, la celebración y nuestras películas.</p>
+        <p>Que este nuevo año de vida te traiga todo lo que sueñas… y que me sigas dejando caminar a tu lado.</p>
+        <p class="sign">Te quiero mucho,<br />Josué ♥</p>
+      </div>
+      <button class="soft-btn" data-close>Cerrar ♥</button>
+    </div>
+  </div>
+
+  <!-- ============ Foto del recuerdo ============ -->
+  <div class="modal" id="photo">
+    <div class="polaroid">
+      <img id="photo-img" alt="Foto del recuerdo de Anita y Josué" />
+      <p id="photo-caption"></p>
+      <div class="row">
+        <a id="photo-save" class="soft-btn" download="nuestra-ruta-recuerdo.jpg">Guardar foto</a>
+        <button class="soft-btn ghost" data-close>Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Intro ============ -->
+  <div id="intro">
+    <div class="intro-card">
+      <div class="intro-hearts"><span>♥</span><span>✦</span><span>♥</span></div>
+      <h1>Nuestra Ruta</h1>
+      <p class="intro-names">Anita <span>&amp;</span> Josué · Diciembre 2026</p>
+      <p id="countdown" class="countdown"></p>
+      <ul class="intro-dates">
+        <li class="hi"><b>09</b> El Cascanueces <i>★</i></li>
+        <li class="bday"><b>10</b> Cumpleaños de Anita · Seoul Garden <i>🎂</i></li>
+        <li class="party"><b>13</b> Celebración del cumple <i>🎉</i></li>
+        <li><b>17 · 20</b> Doomsday en el cine <i>🍿</i></li>
+      </ul>
+      <div class="intro-btns">
+        <button id="start-music" class="soft-btn big">Comenzar con música 🎵</button>
+        <button id="start-quiet" class="soft-btn ghost">Sin sonido</button>
+      </div>
+      <p id="intro-status" class="intro-status">Preparando nuestro mundo… ✨</p>
+      <p class="intro-hint">Arrastra para girar la cámara · rueda o pellizco para acercar · toca a Anita, a Josué y los objetos</p>
+    </div>
+  </div>
+
+  <script>
+    // Cuenta regresiva hacia el próximo plan
+    (function () {
+      const plans = [
+        [new Date(2026, 11, 9), 'El Cascanueces 🩰'],
+        [new Date(2026, 11, 10), 'el cumpleaños de Anita 🎂'],
+        [new Date(2026, 11, 13), 'la celebración 🎉'],
+        [new Date(2026, 11, 17), 'Doomsday 🍿'],
+        [new Date(2026, 11, 20), 'Doomsday (función 2) 🎬']
+      ];
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const next = plans.find(([d]) => d >= today);
+      const el = document.getElementById('countdown');
+      if (!next) el.textContent = '¡Gracias por este diciembre juntos! ♥';
+      else {
+        const days = Math.round((next[0] - today) / 86400000);
+        el.textContent = days === 0 ? `¡Hoy toca ${next[1]}!` : `Faltan ${days} día${days === 1 ? '' : 's'} para ${next[1]}`;
+      }
+    })();
+  </script>
+  <script src="../audio.js"></script>
+  <script type="module">
+    const status = document.getElementById('intro-status');
+    try {
+      const THREE = await import('three');
+      const [{ OrbitControls }, { OutlineEffect }, { CSS2DRenderer, CSS2DObject }, { RoundedBoxGeometry }] = await Promise.all([
+        import('three/addons/controls/OrbitControls.js'),
+        import('three/addons/effects/OutlineEffect.js'),
+        import('three/addons/renderers/CSS2DRenderer.js'),
+        import('three/addons/geometries/RoundedBoxGeometry.js')
+      ]);
+      window.THREE = THREE;
+      window.THREEX = { OrbitControls, OutlineEffect, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry };
+      await Promise.race([
+        Promise.all(['600 40px Fredoka', '700 40px Fredoka', '40px "Patrick Hand"'].map((f) => document.fonts.load(f))),
+        new Promise((r) => setTimeout(r, 2500))
+      ]);
+      for (const f of ['js/core.js', 'js/fx.js', 'js/characters.js', 'js/world.js', 'js/stops.js', 'js/main.js']) {
+        await new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = f;
+          s.onload = res;
+          s.onerror = () => rej(new Error('No se pudo cargar ' + f));
+          document.body.appendChild(s);
+        });
+      }
+      await window.Ruta.start();
+      status.textContent = '';
+    } catch (e) {
+      console.error(e);
+      status.textContent = 'No se pudo cargar el mundo 3D 😢 Revisa tu conexión a internet y recarga la página.';
+      status.classList.add('error');
+    }
+  </script>
+</body>
+</html>
