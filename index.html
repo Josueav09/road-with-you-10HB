@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Ruta de Anita &amp; Josué ✨ Diciembre</title>
+  <meta name="description" content="Mini simulación interactiva de nuestra ruta especial de diciembre: El Cascanueces, Cumpleaños de Anita en Seoul Garden, Celebración y Doomsday." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Particle canvas overlay (confetti, fireworks, snow, hearts, popcorn) -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating top navigation & controls -->
+  <header class="hud-top" role="banner">
+    <div class="hud-inner">
+      <div class="brand-chip" id="brand-home" title="Volver al inicio">
+        <span class="brand-heart">♥</span>
+        <span class="brand-title">Anita &amp; Josué</span>
+      </div>
+
+      <nav class="stop-pills" aria-label="Paradas de la ruta">
+        <button class="stop-pill active" data-stop="start">Inicio</button>
+        <button class="stop-pill featured" data-stop="ballet">★ 09 Dic</button>
+        <button class="stop-pill birthday" data-stop="seoul">🎂 10 Dic</button>
+        <button class="stop-pill party" data-stop="party">🎉 13 Dic</button>
+        <button class="stop-pill" data-stop="cinema">🎬 17 &amp; 20</button>
+      </nav>
+
+      <div class="hud-actions">
+        <button id="btn-autoplay" class="action-btn primary" title="Recorrido automático">
+          <span class="btn-icon" id="autoplay-icon">▶</span>
+          <span class="btn-label" id="autoplay-label">Recorrer</span>
+        </button>
+        <button id="btn-audio" class="action-btn icon-only" title="Música y sonidos suaves" aria-pressed="false">
+          <span id="audio-icon">🔇</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main interactive illustrated map -->
+  <main class="map-stage" id="map-stage">
+    <div class="paper-card">
+      <div class="paper-texture" aria-hidden="true"></div>
+
+      <!-- Full illustrated 2D pastel SVG map (generous spacing, zero overlaps) -->
+      <svg id="route-svg" viewBox="0 0 1000 3060" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa interactivo de la ruta de Anita y Josué en diciembre">
+        <defs>
+          <!-- Soft pastel gradients -->
+          <linearGradient id="road-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#EAE0D7" />
+            <stop offset="50%" stop-color="#E2D6CC" />
+            <stop offset="100%" stop-color="#E9DCD3" />
+          </linearGradient>
+
+          <linearGradient id="branch-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FAD4DE" />
+            <stop offset="100%" stop-color="#FDE3B8" />
+          </linearGradient>
+
+          <linearGradient id="curtain-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#D46F88" />
+            <stop offset="48%" stop-color="#EA96AB" />
+            <stop offset="100%" stop-color="#C6627B" />
+          </linearGradient>
+
+          <linearGradient id="stage-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4A527A" />
+            <stop offset="65%" stop-color="#7673A8" />
+            <stop offset="100%" stop-color="#B99FD2" />
+          </linearGradient>
+
+          <linearGradient id="seoul-roof" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F0A188" />
+            <stop offset="100%" stop-color="#DC7E65" />
+          </linearGradient>
+
+          <linearGradient id="grill-glow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFC288" />
+            <stop offset="100%" stop-color="#EC7561" />
+          </linearGradient>
+
+          <linearGradient id="cinema-screen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3F4B7A" />
+            <stop offset="55%" stop-color="#6B6DA8" />
+            <stop offset="100%" stop-color="#9A8CC9" />
+          </linearGradient>
+
+          <linearGradient id="sunset-glow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFEAD0" />
+            <stop offset="100%" stop-color="#FAD3DF" />
+          </linearGradient>
+
+          <linearGradient id="bday-halo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFF2C2" stop-opacity="0.72" />
+            <stop offset="50%" stop-color="#FFDCE7" stop-opacity="0.58" />
+            <stop offset="100%" stop-color="#E4DBFB" stop-opacity="0.62" />
+          </linearGradient>
+
+          <linearGradient id="anita-hair" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9A5939" />
+            <stop offset="55%" stop-color="#7B432A" />
+            <stop offset="100%" stop-color="#63331F" />
+          </linearGradient>
+
+          <linearGradient id="josue-hair" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#35343E" />
+            <stop offset="100%" stop-color="#1E1D24" />
+          </linearGradient>
+
+          <radialGradient id="candle-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFE680" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#FFE680" stop-opacity="0" />
+          </radialGradient>
+
+          <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4.5" flood-color="#5B463A" flood-opacity="0.12" />
+          </filter>
+
+          <!-- Reusable cute pastel trees, flowers & sparkles -->
+          <g id="tree-round">
+            <ellipse cx="0" cy="28" rx="14" ry="4" fill="#6E5548" opacity="0.12" />
+            <line x1="0" y1="8" x2="0" y2="27" stroke="#7A5B4B" stroke-width="3.4" stroke-linecap="round" />
+            <line x1="0" y1="16" x2="-6" y2="11" stroke="#7A5B4B" stroke-width="2" stroke-linecap="round" />
+            <circle cx="-8" cy="-2" r="14" fill="#AEDBC0" stroke="#4D3D35" stroke-width="2" />
+            <circle cx="9" cy="-1" r="13" fill="#BBE3CA" stroke="#4D3D35" stroke-width="2" />
+            <circle cx="0" cy="-11" r="15" fill="#C4E9D2" stroke="#4D3D35" stroke-width="2" />
+            <path d="M-8,-15 Q-1,-21 6,-15" fill="none" stroke="#E8F8EE" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+
+          <g id="tree-pine">
+            <ellipse cx="0" cy="28" rx="13" ry="3.8" fill="#6E5548" opacity="0.12" />
+            <line x1="0" y1="10" x2="0" y2="27" stroke="#7A5B4B" stroke-width="3.2" stroke-linecap="round" />
+            <polygon points="0,-12 -18,14 18,14" fill="#9ED1B7" stroke="#4D3D35" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="0,-27 -14,-1 14,-1" fill="#B2DFC7" stroke="#4D3D35" stroke-width="2" stroke-linejoin="round" />
+            <line x1="-4" y1="-12" x2="1" y2="-18" stroke="#DFF5E9" stroke-width="1.8" stroke-linecap="round" />
+          </g>
+
+          <g id="flower-pink">
+            <line x1="0" y1="0" x2="0" y2="12" stroke="#7AA68A" stroke-width="2" stroke-linecap="round" />
+            <circle cx="-4.8" cy="-2" r="3.9" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.35" />
+            <circle cx="4.8" cy="-2" r="3.9" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.35" />
+            <circle cx="0" cy="-6" r="3.9" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.35" />
+            <circle cx="0" cy="2" r="3.9" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.35" />
+            <circle cx="0" cy="-2" r="2.8" fill="#FFE28A" stroke="#4D3D35" stroke-width="1.15" />
+          </g>
+
+          <g id="flower-lavender">
+            <line x1="0" y1="0" x2="0" y2="12" stroke="#7AA68A" stroke-width="2" stroke-linecap="round" />
+            <circle cx="-4.3" cy="-2" r="3.5" fill="#D5C5F5" stroke="#4D3D35" stroke-width="1.35" />
+            <circle cx="4.3" cy="-2" r="3.5" fill="#D5C5F5" stroke="#4D3D35" stroke-width="1.35" />
+            <circle cx="0" cy="-5.8" r="3.5" fill="#D5C5F5" stroke="#4D3D35" stroke-width="1.35" />
+            <circle cx="0" cy="1.8" r="3.5" fill="#D5C5F5" stroke="#4D3D35" stroke-width="1.35" />
+            <circle cx="0" cy="-2" r="2.5" fill="#FFF0A8" stroke="#4D3D35" stroke-width="1.1" />
+          </g>
+
+          <g id="sparkle-star">
+            <path d="M0,-9 Q1,-1 9,0 Q1,1 0,9 Q-1,1 -9,0 Q-1,-1 0,-9 Z" fill="#FFD97D" stroke="#4D3D35" stroke-width="1.2" />
+          </g>
+
+          <g id="mini-heart">
+            <path d="M0,4 C-6,-2 -11,3 -5,9 L0,14 L5,9 C11,3 6,-2 0,4 Z" fill="#F497AE" stroke="#4D3D35" stroke-width="1.35" />
+          </g>
+
+          <g id="tuft-grass">
+            <path d="M-7,4 Q-5,-4 -2,4 M0,4 Q1,-6 3,4 M5,4 Q8,-3 10,4" fill="none" stroke="#85A990" stroke-width="1.8" stroke-linecap="round" />
+          </g>
+        </defs>
+
+        <!-- ==================== BACKGROUND PASTEL ZONES & SCENERY ==================== -->
+        <g id="bg-decor">
+          <ellipse cx="715" cy="855" rx="245" ry="190" fill="#FBE4EC" opacity="0.6" />
+          <ellipse cx="520" cy="1390" rx="410" ry="260" fill="url(#bday-halo)" />
+          <ellipse cx="315" cy="2065" rx="265" ry="195" fill="#EAE2FB" opacity="0.62" />
+          <ellipse cx="710" cy="2495" rx="245" ry="185" fill="#DDE8FA" opacity="0.58" />
+          <ellipse cx="500" cy="2895" rx="340" ry="135" fill="#FDEAE3" opacity="0.65" />
+
+          <!-- Sun top-left (nested inner .float-slow so translate is NEVER overridden!) -->
+          <g transform="translate(118, 108)">
+            <g class="float-slow">
+              <circle cx="0" cy="0" r="22" fill="#FFE699" stroke="#4D3D35" stroke-width="2.2" />
+              <g stroke="#E9B85B" stroke-width="2.4" stroke-linecap="round">
+                <line x1="0" y1="-34" x2="0" y2="-27" />
+                <line x1="0" y1="27" x2="0" y2="34" />
+                <line x1="-34" y1="0" x2="-27" y2="0" />
+                <line x1="27" y1="0" x2="34" y2="0" />
+                <line x1="-23" y1="-23" x2="-18" y2="-18" />
+                <line x1="18" y1="18" x2="23" y2="23" />
+                <line x1="23" y1="-23" x2="18" y2="-18" />
+                <line x1="-18" y1="18" x2="-23" y2="23" />
+              </g>
+              <path d="M-54,20 Q-58,10 -46,10 Q-43,2 -33,6 Q-25,4 -23,13 Q-15,14 -17,22 L-52,22 Z" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.8" />
+              <path d="M24,23 Q22,15 31,15 Q34,9 42,12 Q49,11 50,19 Q56,20 54,26 L25,26 Z" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.8" />
+            </g>
+          </g>
+
+          <!-- Crescent Moon top-right -->
+          <g transform="translate(882, 110)">
+            <g class="float-slow-alt">
+              <path d="M-4,-23 A23,23 0 1,0 19,17 A17,17 0 1,1 -4,-23 Z" fill="#FDE9A8" stroke="#4D3D35" stroke-width="2.2" stroke-linejoin="round" />
+              <use href="#sparkle-star" transform="translate(-28, -12) scale(0.75)" />
+              <use href="#sparkle-star" transform="translate(22, -19) scale(0.58)" />
+              <use href="#sparkle-star" transform="translate(28, 12) scale(0.68)" />
+            </g>
+          </g>
+
+          <!-- Harmoniously placed trees, flowers & grass (never overlapping cards or text) -->
+          <use href="#tree-round" transform="translate(892, 340) scale(1.05)" />
+          <use href="#tree-pine" transform="translate(932, 372) scale(0.88)" />
+          <use href="#flower-pink" transform="translate(465, 315)" />
+          <use href="#flower-lavender" transform="translate(492, 326)" />
+          <use href="#tuft-grass" transform="translate(650, 318)" />
+
+          <use href="#tree-round" transform="translate(76, 515) scale(0.95)" />
+          <use href="#tree-pine" transform="translate(88, 740) scale(0.9)" />
+          <use href="#tree-round" transform="translate(132, 770) scale(0.85)" />
+          <use href="#flower-lavender" transform="translate(190, 795)" />
+          <use href="#tree-round" transform="translate(945, 725) scale(0.85)" />
+
+          <use href="#tree-pine" transform="translate(88, 1020) scale(0.92)" />
+          <use href="#flower-pink" transform="translate(260, 1015)" />
+          <use href="#flower-lavender" transform="translate(286, 1026)" />
+          <use href="#tree-round" transform="translate(925, 1135) scale(0.92)" />
+
+          <use href="#tree-round" transform="translate(86, 1710) scale(0.95)" />
+          <use href="#flower-pink" transform="translate(132, 1745)" />
+          <use href="#tuft-grass" transform="translate(360, 1735)" />
+
+          <use href="#tree-round" transform="translate(918, 2020) scale(0.95)" />
+          <use href="#flower-lavender" transform="translate(866, 2055)" />
+          <use href="#flower-pink" transform="translate(892, 2065)" />
+
+          <use href="#tree-pine" transform="translate(88, 2360) scale(0.92)" />
+          <use href="#tree-round" transform="translate(135, 2395) scale(0.88)" />
+          <use href="#flower-pink" transform="translate(185, 2585)" />
+          <use href="#flower-lavender" transform="translate(212, 2595)" />
+
+          <use href="#tree-round" transform="translate(138, 2860) scale(0.95)" />
+          <use href="#flower-pink" transform="translate(182, 2900)" />
+          <use href="#tree-pine" transform="translate(866, 2865) scale(0.92)" />
+          <use href="#flower-lavender" transform="translate(822, 2902)" />
+        </g>
+
+        <!-- ==================== TITLE HEADER ==================== -->
+        <g id="map-header" transform="translate(500, 104)">
+          <use href="#mini-heart" transform="translate(-268, -40) rotate(-14) scale(1.1)" />
+          <use href="#mini-heart" transform="translate(-244, -22) rotate(12) scale(0.75)" />
+          <use href="#sparkle-star" transform="translate(256, -42) scale(1.1)" />
+          <use href="#sparkle-star" transform="translate(278, -22) scale(0.72)" />
+
+          <text x="0" y="-8" text-anchor="middle" class="svg-title-main">La Ruta de Diciembre</text>
+          <text x="0" y="38" text-anchor="middle" class="svg-title-names">✦ Anita &amp; Josué ✦</text>
+          <path d="M-132,50 Q-66,58 0,50 Q66,42 132,50" fill="none" stroke="#E598AC" stroke-width="2.6" stroke-linecap="round" />
+          <text x="0" y="80" text-anchor="middle" class="svg-title-sub">Toca las paradas o los objetos para vivir nuestra historia juntos</text>
+        </g>
+
+        <!-- ==================== WINDING ROAD & OPTIONAL BRANCHES ==================== -->
+        <g id="roads-layer">
+          <!-- Optional Branch 1: 09/12 Early Leave (Cafe/Park) -->
+          <g id="branch-early-group" class="optional-branch">
+            <path id="branch-early-path"
+              d="M 465,375 C 395,435 375,545 360,625 C 348,688 330,745 310,795"
+              fill="none" stroke="#4D3D35" stroke-width="28" stroke-linecap="round" opacity="0.22" />
+            <path d="M 465,375 C 395,435 375,545 360,625 C 348,688 330,745 310,795"
+              fill="none" stroke="url(#branch-grad)" stroke-width="24" stroke-linecap="round" />
+            <path d="M 465,375 C 395,435 375,545 360,625 C 348,688 330,745 310,795"
+              fill="none" stroke="#8C6D63" stroke-width="2.5" stroke-dasharray="10 10" stroke-linecap="round" />
+          </g>
+
+          <!-- Optional Branch 2: 10/12 After Lunch (Sunset Walk & Dessert) -->
+          <g id="branch-after-group" class="optional-branch">
+            <path id="branch-after-path"
+              d="M 475,1635 C 580,1685 655,1735 660,1800 C 665,1865 680,1920 715,1975"
+              fill="none" stroke="#4D3D35" stroke-width="28" stroke-linecap="round" opacity="0.22" />
+            <path d="M 475,1635 C 580,1685 655,1735 660,1800 C 665,1865 680,1920 715,1975"
+              fill="none" stroke="url(#branch-grad)" stroke-width="24" stroke-linecap="round" />
+            <path d="M 475,1635 C 580,1685 655,1735 660,1800 C 665,1865 680,1920 715,1975"
+              fill="none" stroke="#8C6D63" stroke-width="2.5" stroke-dasharray="10 10" stroke-linecap="round" />
+          </g>
+
+          <!-- Main Winding Road (mathematically verified 0 overlap with all cards/badges/text) -->
+          <path
+            d="M 225,355
+               C 405,355 595,370 745,415
+               C 875,455 865,535 660,575
+               C 475,610 295,695 305,855
+               C 312,980 200,1045 205,1185
+               C 210,1300 240,1365 285,1425
+               C 350,1510 415,1585 495,1665
+               C 590,1760 765,1885 735,2075
+               C 710,2230 570,2255 435,2305
+               C 315,2350 285,2415 305,2505
+               C 330,2625 450,2685 500,2755"
+            fill="none" stroke="#4D3D35" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
+
+          <path
+            d="M 225,355
+               C 405,355 595,370 745,415
+               C 875,455 865,535 660,575
+               C 475,610 295,695 305,855
+               C 312,980 200,1045 205,1185
+               C 210,1300 240,1365 285,1425
+               C 350,1510 415,1585 495,1665
+               C 590,1760 765,1885 735,2075
+               C 710,2230 570,2255 435,2305
+               C 315,2350 285,2415 305,2505
+               C 330,2625 450,2685 500,2755"
+            fill="none" stroke="url(#road-grad)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
+
+          <path id="main-road-path"
+            d="M 225,355
+               C 405,355 595,370 745,415
+               C 875,455 865,535 660,575
+               C 475,610 295,695 305,855
+               C 312,980 200,1045 205,1185
+               C 210,1300 240,1365 285,1425
+               C 350,1510 415,1585 495,1665
+               C 590,1760 765,1885 735,2075
+               C 710,2230 570,2255 435,2305
+               C 315,2350 285,2415 305,2505
+               C 330,2625 450,2685 500,2755"
+            fill="none" stroke="#7E695E" stroke-width="3" stroke-dasharray="14 14" stroke-linecap="round" />
+
+          <path id="road-progress-path"
+            d="M 225,355
+               C 405,355 595,370 745,415
+               C 875,455 865,535 660,575
+               C 475,610 295,695 305,855
+               C 312,980 200,1045 205,1185
+               C 210,1300 240,1365 285,1425
+               C 350,1510 415,1585 495,1665
+               C 590,1760 765,1885 735,2075
+               C 710,2230 570,2255 435,2305
+               C 315,2350 285,2415 305,2505
+               C 330,2625 450,2685 500,2755"
+            fill="none" stroke="#F49CB2" stroke-width="5" stroke-dasharray="14 14" stroke-linecap="round" opacity="0.88" />
+        </g>
+
+        <!-- ==================== START SIGNPOST (Placed cleanly to the LEFT of couple) ==================== -->
+        <g id="stop-start" class="stop-node interactive-el" data-stop="start" transform="translate(225, 355)">
+          <g transform="translate(-165, -26)" filter="url(#soft-shadow)">
+            <rect x="40" y="24" width="8" height="44" rx="3" fill="#C9A88E" stroke="#4D3D35" stroke-width="2" />
+            <path d="M 4,4 L 82,4 L 94,18 L 82,32 L 4,32 Z" fill="#FFF2C6" stroke="#4D3D35" stroke-width="2.2" stroke-linejoin="round" />
+            <text x="45" y="23" text-anchor="middle" class="sign-text">¡Inicio!</text>
+          </g>
+          <circle cx="0" cy="0" r="10" fill="#F9B8C9" stroke="#4D3D35" stroke-width="2.2" />
+        </g>
+
+        <!-- ==================== OPTIONAL BONUS 1: 09/12 EARLY LEAVE ==================== -->
+        <!-- Toggle cleanly ABOVE the café card with generous margin -->
+        <g id="toggle-early" class="map-toggle interactive-el" transform="translate(225, 455)" filter="url(#soft-shadow)">
+          <rect x="-112" y="-19" width="224" height="38" rx="19" fill="#FFF5F8" stroke="#E58CA4" stroke-width="2.2" />
+          <circle id="toggle-early-dot" cx="-88" cy="0" r="8" fill="#E5D5DC" stroke="#4D3D35" stroke-width="1.5" />
+          <text x="10" y="5" text-anchor="middle" class="toggle-text">✨ ¿Si sales temprano?</text>
+        </g>
+
+        <g id="bonus-early-scene" class="bonus-scene" transform="translate(225, 608)">
+          <g class="interactive-el" id="obj-cafe" data-interact="cafe" filter="url(#soft-shadow)">
+            <text x="0" y="-76" text-anchor="middle" class="bonus-label">☕ Plan extra antes del ballet</text>
+            <rect x="-92" y="-64" width="184" height="122" rx="22" fill="#FFF8EE" stroke="#E49AB0" stroke-width="2.4" stroke-dasharray="6 4" />
+
+            <!-- Cozy striped café awning -->
+            <path d="M -68,-44 L 68,-44 L 74,-22 L -74,-22 Z" fill="#FAD2DF" stroke="#4D3D35" stroke-width="2" stroke-linejoin="round" />
+            <path d="M -44,-44 L -20,-44 L -22,-22 L -46,-22 Z" fill="#FFF3CC" />
+            <path d="M 2,-44 L 26,-44 L 28,-22 L 4,-22 Z" fill="#FFF3CC" />
+            <path d="M 48,-44 L 68,-44 L 74,-22 L 50,-22 Z" fill="#FFF3CC" />
+            <path d="M -74,-22 Q -62,-13 -50,-22 Q -38,-13 -25,-22 Q -12,-13 0,-22 Q 12,-13 25,-22 Q 38,-13 50,-22 Q 62,-13 74,-22" fill="#FAD2DF" stroke="#4D3D35" stroke-width="1.8" />
+
+            <!-- Cute wooden bistro table & chairs -->
+            <rect x="-66" y="18" width="18" height="26" rx="4" fill="#E6C3A4" stroke="#4D3D35" stroke-width="1.6" />
+            <rect x="48" y="18" width="18" height="26" rx="4" fill="#E6C3A4" stroke="#4D3D35" stroke-width="1.6" />
+            <ellipse cx="0" cy="20" rx="44" ry="12" fill="#F2D7B9" stroke="#4D3D35" stroke-width="2" />
+            <line x1="0" y1="32" x2="0" y2="48" stroke="#4D3D35" stroke-width="2.6" />
+            <line x1="-18" y1="48" x2="18" y2="48" stroke="#4D3D35" stroke-width="2.6" stroke-linecap="round" />
+
+            <!-- Croissant on mini plate -->
+            <ellipse cx="0" cy="18" rx="11" ry="4" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.3" />
+            <path d="M -7,17 Q 0,9 7,17 Q 0,19 -7,17 Z" fill="#E8AE68" stroke="#4D3D35" stroke-width="1.3" />
+
+            <!-- 2 Steaming Latte Mugs -->
+            <g transform="translate(-24, 9)">
+              <rect x="-7" y="-9" width="14" height="13" rx="3.5" fill="#FFFDF9" stroke="#4D3D35" stroke-width="1.6" />
+              <path d="M7,-6 Q12,-6 12,-2 Q12,2 7,2" fill="none" stroke="#4D3D35" stroke-width="1.5" />
+              <path class="steam-wisp" d="M-2,-13 Q-5,-20 -1,-26" fill="none" stroke="#D19A8F" stroke-width="1.7" stroke-linecap="round" />
+              <path class="steam-wisp delay-1" d="M3,-13 Q6,-20 2,-26" fill="none" stroke="#D19A8F" stroke-width="1.7" stroke-linecap="round" />
+            </g>
+            <g transform="translate(24, 9)">
+              <rect x="-7" y="-9" width="14" height="13" rx="3.5" fill="#FCE0E8" stroke="#4D3D35" stroke-width="1.6" />
+              <path d="M7,-6 Q12,-6 12,-2 Q12,2 7,2" fill="none" stroke="#4D3D35" stroke-width="1.5" />
+              <path class="steam-wisp delay-2" d="M0,-13 Q-3,-20 1,-26" fill="none" stroke="#D19A8F" stroke-width="1.7" stroke-linecap="round" />
+            </g>
+            <text x="0" y="76" text-anchor="middle" class="hint-mini">Paseíto y cafecito juntos</text>
+          </g>
+        </g>
+
+        <!-- ==================== STOP 1: 09/12 EL CASCANUECES (BALLET) ==================== -->
+        <g id="stop-ballet" class="stop-scene" transform="translate(715, 850)">
+          <!-- Featured date badge cleanly separated from road above -->
+          <g transform="translate(0, -162)" filter="url(#soft-shadow)">
+            <rect x="-158" y="-22" width="316" height="44" rx="22" fill="#FBE0EA" stroke="#4D3D35" stroke-width="2.2" />
+            <text x="0" y="6" text-anchor="middle" class="date-badge-text">★ 09 DIC · EL CASCANUECES ★</text>
+          </g>
+          <text x="0" y="-116" text-anchor="middle" class="stop-subtitle">Noche mágica de Ballet juntos</text>
+
+          <!-- Interactive Theater Stage (Upgraded Detail!) -->
+          <g id="obj-theater" class="interactive-el" data-interact="ballet" filter="url(#soft-shadow)">
+            <!-- Ornate Pastel Theater Frame -->
+            <rect x="-180" y="-92" width="360" height="232" rx="22" fill="#FDF7EE" stroke="#4D3D35" stroke-width="2.6" />
+            <rect x="-168" y="-80" width="336" height="208" rx="16" fill="none" stroke="#ECC68E" stroke-width="2" />
+
+            <!-- Dreamy Starry Stage Interior -->
+            <rect x="-156" y="-68" width="312" height="172" rx="12" fill="url(#stage-sky)" stroke="#4D3D35" stroke-width="2" />
+
+            <!-- Twinkling background stars -->
+            <circle cx="-118" cy="-42" r="2" fill="#FFF4C2" />
+            <circle cx="-62" cy="-50" r="1.8" fill="#FFFFFF" />
+            <circle cx="58" cy="-46" r="2.2" fill="#FFF4C2" />
+            <circle cx="116" cy="-38" r="1.8" fill="#FFFFFF" />
+            <circle cx="24" cy="-54" r="1.6" fill="#FFFFFF" />
+
+            <!-- Soft stage spotlights -->
+            <polygon points="-92,-66 -142,84 -32,84" fill="#FFF7D6" opacity="0.22" />
+            <polygon points="92,-66 32,84 142,84" fill="#FDE1EE" opacity="0.22" />
+
+            <!-- Warm wooden theater stage floor -->
+            <path d="M -156,70 L 156,70 L 156,98 Q 156,104 150,104 L -150,104 Q -156,104 -156,98 Z" fill="#E8C29E" stroke="#4D3D35" stroke-width="1.9" />
+            <!-- Footlights along stage edge -->
+            <circle cx="-110" cy="96" r="4" fill="#FFE89E" stroke="#4D3D35" stroke-width="1.2" />
+            <circle cx="-55" cy="96" r="4" fill="#FFE89E" stroke="#4D3D35" stroke-width="1.2" />
+            <circle cx="0" cy="96" r="4" fill="#FFE89E" stroke="#4D3D35" stroke-width="1.2" />
+            <circle cx="55" cy="96" r="4" fill="#FFE89E" stroke="#4D3D35" stroke-width="1.2" />
+            <circle cx="110" cy="96" r="4" fill="#FFE89E" stroke="#4D3D35" stroke-width="1.2" />
+
+            <!-- Sparkling Nutcracker Christmas Tree (Center) -->
+            <g transform="translate(0, 14)">
+              <polygon points="0,-60 -32,-2 32,-2" fill="#B5DFC5" stroke="#4D3D35" stroke-width="1.7" stroke-linejoin="round" />
+              <polygon points="0,-38 -40,22 40,22" fill="#9ED3B4" stroke="#4D3D35" stroke-width="1.7" stroke-linejoin="round" />
+              <polygon points="0,-16 -46,46 46,46" fill="#89C4A3" stroke="#4D3D35" stroke-width="1.7" stroke-linejoin="round" />
+              <rect x="-7" y="46" width="14" height="15" fill="#B88968" stroke="#4D3D35" stroke-width="1.5" />
+              <!-- Garland & Ornaments -->
+              <path d="M-24,4 Q0,14 24,4 M-32,26 Q0,38 32,26" fill="none" stroke="#FFE599" stroke-width="2" stroke-linecap="round" />
+              <use href="#sparkle-star" transform="translate(0, -64) scale(1.05)" />
+              <circle cx="-12" cy="-14" r="3.6" fill="#F9A8BF" />
+              <circle cx="13" cy="-4" r="3.6" fill="#FFE28A" />
+              <circle cx="-18" cy="18" r="3.6" fill="#BBDDF8" />
+              <circle cx="20" cy="22" r="3.6" fill="#F9A8BF" />
+              <circle cx="0" cy="34" r="3.6" fill="#FFE28A" />
+            </g>
+
+            <!-- Cute Detailed Nutcracker Prince (Left — outer positioning g, inner animated g!) -->
+            <g transform="translate(-80, 38)">
+              <g id="nutcracker-toy">
+                <!-- Boots & Royal Trousers -->
+                <rect x="-11" y="34" width="8.5" height="14" rx="2.5" fill="#3E3538" />
+                <rect x="2.5" y="34" width="8.5" height="14" rx="2.5" fill="#3E3538" />
+                <rect x="-10" y="18" width="7.5" height="18" fill="#BBDDF8" stroke="#4D3D35" stroke-width="1.4" />
+                <rect x="2.5" y="18" width="7.5" height="18" fill="#BBDDF8" stroke="#4D3D35" stroke-width="1.4" />
+                <!-- Royal Pastel-Crimson Jacket with Gold Epaulettes -->
+                <rect x="-15" y="-6" width="30" height="27" rx="6" fill="#E98299" stroke="#4D3D35" stroke-width="1.7" />
+                <ellipse cx="-15" cy="-3" rx="5" ry="3.2" fill="#FFE28A" stroke="#4D3D35" stroke-width="1.2" />
+                <ellipse cx="15" cy="-3" rx="5" ry="3.2" fill="#FFE28A" stroke="#4D3D35" stroke-width="1.2" />
+                <line x1="-10" y1="3" x2="10" y2="3" stroke="#FFE28A" stroke-width="2.2" />
+                <line x1="-10" y1="10" x2="10" y2="10" stroke="#FFE28A" stroke-width="2.2" />
+                <rect x="-15" y="15" width="30" height="5" fill="#4D3D35" />
+                <rect x="-4" y="15" width="8" height="5" fill="#FFE28A" />
+                <!-- Cute Head -->
+                <circle cx="0" cy="-18" r="12.5" fill="#FCE2CF" stroke="#4D3D35" stroke-width="1.7" />
+                <circle cx="-4.2" cy="-20" r="1.7" fill="#4D3D35" />
+                <circle cx="4.2" cy="-20" r="1.7" fill="#4D3D35" />
+                <circle cx="-7.5" cy="-16" r="2.2" fill="#F497AE" opacity="0.55" />
+                <circle cx="7.5" cy="-16" r="2.2" fill="#F497AE" opacity="0.55" />
+                <path d="M-8,-14 Q-4,-17 0,-14 Q4,-17 8,-14" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+                <polygon points="-5,-11 5,-11 0,-2" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.1" />
+                <!-- Tall Royal Shako Hat + Plume -->
+                <rect x="-12" y="-47" width="24" height="21" rx="3.5" fill="#524861" stroke="#4D3D35" stroke-width="1.7" />
+                <rect x="-14" y="-29" width="28" height="4.5" rx="1.8" fill="#FFE28A" stroke="#4D3D35" stroke-width="1.2" />
+                <circle cx="0" cy="-38" r="3" fill="#FFE28A" />
+                <ellipse cx="0" cy="-51" rx="4" ry="5.5" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.2" />
+              </g>
+            </g>
+
+            <!-- Cute Detailed Sugar Plum Ballerina (Right — outer positioning g, inner animated g!) -->
+            <g transform="translate(80, 38)">
+              <g id="ballet-dancer">
+                <!-- Graceful legs en pointe -->
+                <line x1="-3" y1="16" x2="-6" y2="45" stroke="#F9D7C4" stroke-width="3.6" stroke-linecap="round" />
+                <line x1="4" y1="16" x2="14" y2="39" stroke="#F9D7C4" stroke-width="3.6" stroke-linecap="round" />
+                <ellipse cx="-6" cy="46" rx="3.4" ry="2.2" fill="#F497AE" />
+                <ellipse cx="14.5" cy="40" rx="3.4" ry="2.2" fill="#F497AE" />
+                <!-- Multi-layered Ruffled Pastel Tutu -->
+                <path d="M -25,18 Q -12,10 0,13 Q 12,10 25,18 Q 14,26 0,25 Q -14,26 -25,18 Z" fill="#FCD5E3" stroke="#4D3D35" stroke-width="1.6" />
+                <path d="M -19,16 Q 0,8 19,16 Q 0,22 -19,16 Z" fill="#FFF0F5" opacity="0.8" />
+                <!-- Pastel Bodice -->
+                <path d="M -7,-3 L 7,-3 L 5.5,14 L -5.5,14 Z" fill="#F296AE" stroke="#4D3D35" stroke-width="1.5" />
+                <!-- Graceful Raised Ballet Arms -->
+                <path d="M -6,0 Q -22,-18 -6,-31" fill="none" stroke="#F9D7C4" stroke-width="3.4" stroke-linecap="round" />
+                <path d="M 6,0 Q 22,-18 6,-31" fill="none" stroke="#F9D7C4" stroke-width="3.4" stroke-linecap="round" />
+                <!-- Head, Bun & Mini Tiara -->
+                <circle cx="0" cy="-14" r="10" fill="#FCE2CF" stroke="#4D3D35" stroke-width="1.6" />
+                <path d="M-9.5,-16 Q0,-25 9.5,-16 Q4,-19 0,-19 Q-4,-19 -9.5,-16 Z" fill="#7D4C38" />
+                <circle cx="0" cy="-25" r="5" fill="#7D4C38" stroke="#4D3D35" stroke-width="1.3" />
+                <path d="M-5,-22 L0,-27 L5,-22" fill="none" stroke="#FFE28A" stroke-width="2" stroke-linecap="round" />
+                <circle cx="-3.2" cy="-14" r="1.4" fill="#4D3D35" />
+                <circle cx="3.2" cy="-14" r="1.4" fill="#4D3D35" />
+                <circle cx="-5.5" cy="-11.5" r="1.8" fill="#F497AE" opacity="0.6" />
+                <circle cx="5.5" cy="-11.5" r="1.8" fill="#F497AE" opacity="0.6" />
+                <path d="M-2.6,-10 Q0,-8 2.6,-10" fill="none" stroke="#8C4A4A" stroke-width="1.3" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Falling Snowflakes inside Stage -->
+            <g class="stage-snow">
+              <circle cx="-112" cy="-35" r="3" fill="#FFFFFF" opacity="0.92" />
+              <circle cx="-42" cy="-42" r="2.5" fill="#FFFFFF" opacity="0.88" />
+              <circle cx="38" cy="-38" r="3.2" fill="#FFFFFF" opacity="0.92" />
+              <circle cx="115" cy="-25" r="2.5" fill="#FFFFFF" opacity="0.88" />
+              <circle cx="-18" cy="10" r="2.2" fill="#FFFFFF" opacity="0.85" />
+              <circle cx="48" cy="8" r="2.6" fill="#FFFFFF" opacity="0.88" />
+            </g>
+
+            <!-- Interactive Velvet Curtains with Gold Tassels -->
+            <g id="curtain-left" class="curtain-wing">
+              <path d="M -156,-68 L -52,-68 Q -74,20 -114,104 L -156,104 Z" fill="url(#curtain-grad)" stroke="#4D3D35" stroke-width="2" />
+              <path d="M -114,22 Q -96,26 -86,20" fill="none" stroke="#FFE28A" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+            <g id="curtain-right" class="curtain-wing">
+              <path d="M 156,-68 L 52,-68 Q 74,20 114,104 L 156,104 Z" fill="url(#curtain-grad)" stroke="#4D3D35" stroke-width="2" />
+              <path d="M 114,22 Q 96,26 86,20" fill="none" stroke="#FFE28A" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+            <!-- Top Velvet Valance -->
+            <path d="M -158,-68 Q -105,-40 -52,-68 Q 0,-40 52,-68 Q 105,-40 158,-68 L 158,-74 L -158,-74 Z" fill="#CC657F" stroke="#4D3D35" stroke-width="2" />
+
+            <!-- Golden Theater Arch Sign -->
+            <rect x="-82" y="-98" width="164" height="25" rx="12.5" fill="#FFE7A0" stroke="#4D3D35" stroke-width="2" />
+            <text x="0" y="-81" text-anchor="middle" class="mini-banner-text">BALLET · TEATRO</text>
+
+            <!-- Interactive prompt chip -->
+            <g transform="translate(0, 124)">
+              <rect x="-96" y="-12" width="192" height="24" rx="12" fill="#FFF2F6" stroke="#E598AC" stroke-width="1.5" />
+              <text x="0" y="4" text-anchor="middle" class="interact-pill-text">✨ Toca el escenario</text>
+            </g>
+          </g>
+
+          <!-- Road waypoint marker for Ballet (at absolute 305, 855) -->
+          <circle class="stop-dot interactive-el" data-stop="ballet" cx="-410" cy="5" r="12" fill="#F497AE" stroke="#4D3D35" stroke-width="2.4" />
+        </g>
+
+        <!-- ==================== STOP 2: 10/12 CUMPLEAÑOS ANITA + SEOUL GARDEN ==================== -->
+        <g id="stop-seoul" class="stop-scene" transform="translate(705, 1415)">
+          <!-- Festive Birthday Bunting Flags (cleanly ABOVE badge, zero overlap!) -->
+          <g transform="translate(-140, -310)">
+            <path d="M -185,0 Q 0,34 185,0" fill="none" stroke="#6E5548" stroke-width="2.2" />
+            <polygon points="-162,4 -136,11 -153,36" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.5" />
+            <polygon points="-122,12 -95,17 -111,42" fill="#FFE599" stroke="#4D3D35" stroke-width="1.5" />
+            <polygon points="-80,18 -52,21 -68,46" fill="#BDE4CB" stroke="#4D3D35" stroke-width="1.5" />
+            <polygon points="-36,22 -8,23 -23,48" fill="#D6C6F7" stroke="#4D3D35" stroke-width="1.5" />
+            <polygon points="8,23 36,22 23,48" fill="#FCD0B1" stroke="#4D3D35" stroke-width="1.5" />
+            <polygon points="52,21 80,18 68,46" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.5" />
+            <polygon points="95,17 122,12 111,42" fill="#BBDDF8" stroke="#4D3D35" stroke-width="1.5" />
+            <polygon points="136,11 162,4 153,36" fill="#FFE599" stroke="#4D3D35" stroke-width="1.5" />
+          </g>
+
+          <!-- Highlighted Birthday Badge (cleanly below bunting, above restaurant!) -->
+          <g transform="translate(-140, -214)" filter="url(#soft-shadow)">
+            <rect x="-225" y="-28" width="450" height="56" rx="28" fill="#FFF0B8" stroke="#4D3D35" stroke-width="2.6" />
+            <text x="0" y="-3" text-anchor="middle" class="date-badge-bday">🎂 10 DIC · ¡FELIZ CUMPLEAÑOS ANITA! 🎂</text>
+            <text x="0" y="17" text-anchor="middle" class="date-badge-sub">Almuerzo especial en Seoul Garden El Original</text>
+          </g>
+
+          <!-- Floating Birthday Balloons (far LEFT, clear of road & couple!) -->
+          <g transform="translate(-600, -195)">
+            <g id="obj-balloons" class="interactive-el float-slow" data-interact="balloons">
+              <path d="M -22,16 Q -18,52 -4,72" fill="none" stroke="#6E5548" stroke-width="1.7" />
+              <path d="M 8,20 Q 2,52 -4,72" fill="none" stroke="#6E5548" stroke-width="1.7" />
+              <path d="M 30,8 Q 16,48 -4,72" fill="none" stroke="#6E5548" stroke-width="1.7" />
+              <ellipse cx="-22" cy="-6" rx="19" ry="23" fill="#F9B8C9" stroke="#4D3D35" stroke-width="2" />
+              <ellipse cx="8" cy="-2" rx="18" ry="22" fill="#FFE49E" stroke="#4D3D35" stroke-width="2" />
+              <ellipse cx="30" cy="-16" rx="18" ry="22" fill="#D5C5F5" stroke="#4D3D35" stroke-width="2" />
+              <path d="M-29,-15 Q-25,-22 -19,-19" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M1,-11 Q5,-18 11,-15" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M23,-25 Q27,-32 33,-29" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- Seoul Garden El Original — Upgraded Hanok Korean BBQ Pavilion -->
+          <g id="obj-seoul" class="interactive-el" data-interact="seoul" transform="translate(0, 12)" filter="url(#soft-shadow)">
+            <rect x="-195" y="-96" width="390" height="236" rx="22" fill="#FFF9F0" stroke="#4D3D35" stroke-width="2.6" />
+
+            <!-- Curved Korean Hanok-inspired Pastel Roof -->
+            <path d="M -212,-80 Q -110,-98 0,-128 Q 110,-98 212,-80 L 195,-58 L -195,-58 Z" fill="url(#seoul-roof)" stroke="#4D3D35" stroke-width="2.4" stroke-linejoin="round" />
+            <!-- Subtle roof tile ribs -->
+            <g stroke="#B85F4A" stroke-width="1.5" opacity="0.5">
+              <line x1="-130" y1="-92" x2="-142" y2="-60" />
+              <line x1="-65" y1="-108" x2="-72" y2="-60" />
+              <line x1="0" y1="-124" x2="0" y2="-60" />
+              <line x1="65" y1="-108" x2="72" y2="-60" />
+              <line x1="130" y1="-92" x2="142" y2="-60" />
+            </g>
+
+            <!-- Glowing Korean Paper Lanterns -->
+            <g transform="translate(-150, -40)">
+              <line x1="0" y1="-18" x2="0" y2="-4" stroke="#4D3D35" stroke-width="1.8" />
+              <ellipse cx="0" cy="9" rx="13" ry="16" fill="#FFD996" stroke="#4D3D35" stroke-width="1.8" />
+              <path d="M-12,9 L12,9 M-10,2 L10,2 M-10,16 L10,16" stroke="#E09E56" stroke-width="1.1" />
+              <line x1="0" y1="25" x2="0" y2="33" stroke="#DF7868" stroke-width="2.2" />
+            </g>
+            <g transform="translate(150, -40)">
+              <line x1="0" y1="-18" x2="0" y2="-4" stroke="#4D3D35" stroke-width="1.8" />
+              <ellipse cx="0" cy="9" rx="13" ry="16" fill="#FBB9C8" stroke="#4D3D35" stroke-width="1.8" />
+              <path d="M-12,9 L12,9 M-10,2 L10,2 M-10,16 L10,16" stroke="#DC859B" stroke-width="1.1" />
+              <line x1="0" y1="25" x2="0" y2="33" stroke="#DF7868" stroke-width="2.2" />
+            </g>
+
+            <!-- Signboard: Seoul Garden El Original -->
+            <rect x="-126" y="-82" width="252" height="38" rx="11" fill="#FFF4D8" stroke="#4D3D35" stroke-width="2.2" />
+            <text x="0" y="-63" text-anchor="middle" class="seoul-sign-title">Seoul Garden</text>
+            <text x="0" y="-49" text-anchor="middle" class="seoul-sign-sub">EL ORIGINAL · BBQ COREANO</text>
+
+            <!-- Korean BBQ Wooden Table -->
+            <rect x="-158" y="-12" width="316" height="118" rx="18" fill="#EFCFB0" stroke="#4D3D35" stroke-width="2.2" />
+            <rect x="-148" y="-4" width="296" height="102" rx="14" fill="#F8E2CC" stroke="#D2AD8C" stroke-width="1.4" />
+
+            <!-- Center Tabletop Grill (outer positioning g, inner animated #bbq-grill) -->
+            <g transform="translate(0, 46)">
+              <g id="bbq-grill">
+                <ellipse cx="0" cy="0" rx="58" ry="36" fill="#5A5054" stroke="#4D3D35" stroke-width="2.4" />
+                <ellipse cx="0" cy="0" rx="48" ry="28" fill="url(#grill-glow)" opacity="0.52" />
+                <g stroke="#3F3639" stroke-width="2.2" stroke-linecap="round">
+                  <line x1="-36" y1="-13" x2="36" y2="-13" />
+                  <line x1="-45" y1="-2" x2="45" y2="-2" />
+                  <line x1="-43" y1="9" x2="43" y2="9" />
+                  <line x1="-30" y1="19" x2="30" y2="19" />
+                </g>
+                <!-- Sizzling marbled Korean BBQ meat, mushroom & garlic -->
+                <ellipse cx="-18" cy="-7" rx="15" ry="7.5" fill="#D97864" stroke="#4D3D35" stroke-width="1.5" transform="rotate(-10 -18 -7)" />
+                <path d="M-24,-7 Q-18,-10 -12,-5" fill="none" stroke="#F6C8B6" stroke-width="1.6" stroke-linecap="round" />
+                <ellipse cx="16" cy="-5" rx="15" ry="8" fill="#E48870" stroke="#4D3D35" stroke-width="1.5" transform="rotate(8 16 -5)" />
+                <path d="M10,-5 Q16,-8 22,-3" fill="none" stroke="#F6C8B6" stroke-width="1.6" stroke-linecap="round" />
+                <ellipse cx="0" cy="12" rx="14" ry="7" fill="#CD6C59" stroke="#4D3D35" stroke-width="1.5" />
+                <circle cx="-26" cy="10" r="5.5" fill="#A6D49F" stroke="#4D3D35" stroke-width="1.2" />
+                <circle cx="26" cy="11" r="5" fill="#F9CF89" stroke="#4D3D35" stroke-width="1.2" />
+                <!-- Aromatic rising steam -->
+                <path class="steam-wisp" d="M -20,-24 Q -27,-40 -17,-56" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.9" />
+                <path class="steam-wisp delay-1" d="M 0,-28 Q 8,-46 -2,-62" fill="none" stroke="#FFF4DC" stroke-width="3.4" stroke-linecap="round" opacity="0.95" />
+                <path class="steam-wisp delay-2" d="M 20,-24 Q 27,-40 17,-54" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.9" />
+              </g>
+            </g>
+
+            <!-- Rich Banchan Side Dishes -->
+            <g transform="translate(-104, 22)">
+              <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.8" />
+              <circle cx="0" cy="0" r="12" fill="#F08A7B" />
+              <path d="M-5,-2 L4,3 M-3,4 L5,-3" stroke="#C9594A" stroke-width="1.7" stroke-linecap="round" />
+            </g>
+            <g transform="translate(-106, 68)">
+              <circle cx="0" cy="0" r="19" fill="#D5E8F7" stroke="#4D3D35" stroke-width="1.8" />
+              <circle cx="0" cy="0" r="13.5" fill="#FFFDF9" />
+              <circle cx="-3" cy="-2" r="1.5" fill="#D6C8BD" />
+              <circle cx="4" cy="2" r="1.5" fill="#D6C8BD" />
+              <circle cx="1" cy="-4" r="1.5" fill="#D6C8BD" />
+            </g>
+            <g transform="translate(104, 22)">
+              <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.8" />
+              <circle cx="-3" cy="-2" r="7.5" fill="#B5DFBE" />
+              <circle cx="4" cy="2" r="7.5" fill="#9ED1AB" />
+            </g>
+            <g transform="translate(106, 68)">
+              <circle cx="0" cy="0" r="19" fill="#FAD7E2" stroke="#4D3D35" stroke-width="1.8" />
+              <circle cx="0" cy="0" r="13.5" fill="#FFFDF9" />
+              <line x1="-18" y1="-17" x2="20" y2="-23" stroke="#7A5A48" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="-16" y1="-11" x2="22" y2="-17" stroke="#7A5A48" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+
+            <!-- Interactive prompt -->
+            <g transform="translate(0, 126)">
+              <rect x="-112" y="-12" width="224" height="24" rx="12" fill="#FFF1E5" stroke="#E59B7C" stroke-width="1.5" />
+              <text x="0" y="4" text-anchor="middle" class="interact-pill-text">🥢 Toca la parrilla para asar</text>
+            </g>
+          </g>
+
+          <!-- Interactive Secret Birthday Letter Envelope (cleanly placed bottom-left, zero overlap!) -->
+          <g transform="translate(-540, 145)">
+            <g id="obj-letter" class="interactive-el pulse-gentle" data-interact="letter" filter="url(#soft-shadow)">
+              <rect x="-48" y="-32" width="96" height="64" rx="11" fill="#FFF5F8" stroke="#4D3D35" stroke-width="2.2" />
+              <polyline points="-46,-28 0,7 46,-28" fill="none" stroke="#4D3D35" stroke-width="2" stroke-linejoin="round" />
+              <circle cx="0" cy="7" r="11" fill="#F497AE" stroke="#4D3D35" stroke-width="1.6" />
+              <text x="0" y="11" text-anchor="middle" font-size="12" fill="#FFFFFF">♥</text>
+              <text x="0" y="50" text-anchor="middle" class="hint-mini-bold">💌 Cartita de cumple</text>
+            </g>
+          </g>
+
+          <!-- Road waypoint marker for Seoul Garden (at absolute 285, 1425) -->
+          <circle class="stop-dot interactive-el" data-stop="seoul" cx="-420" cy="10" r="13" fill="#FFD66B" stroke="#4D3D35" stroke-width="2.5" />
+        </g>
+
+        <!-- ==================== OPTIONAL BONUS 2: 10/12 AFTER LUNCH ==================== -->
+        <g id="toggle-after" class="map-toggle interactive-el" transform="translate(790, 1640)" filter="url(#soft-shadow)">
+          <rect x="-122" y="-19" width="244" height="38" rx="19" fill="#FFF5F8" stroke="#E58CA4" stroke-width="2.2" />
+          <circle id="toggle-after-dot" cx="-98" cy="0" r="8" fill="#E5D5DC" stroke="#4D3D35" stroke-width="1.5" />
+          <text x="10" y="5" text-anchor="middle" class="toggle-text">🍨 ¿Y después de almorzar?</text>
+        </g>
+
+        <g id="bonus-after-scene" class="bonus-scene" transform="translate(838, 1788)">
+          <g class="interactive-el" id="obj-dessert" data-interact="dessert" filter="url(#soft-shadow)">
+            <text x="0" y="-76" text-anchor="middle" class="bonus-label">🌅 Postre &amp; paseo al atardecer</text>
+            <rect x="-96" y="-64" width="192" height="122" rx="22" fill="url(#sunset-glow)" stroke="#E598AC" stroke-width="2.4" stroke-dasharray="6 4" />
+            <!-- Warm glowing sunset horizon -->
+            <circle cx="0" cy="14" r="34" fill="#FFF4C2" opacity="0.65" />
+            <!-- Cute pastel park bench -->
+            <rect x="-52" y="14" width="104" height="13" rx="4" fill="#D9B493" stroke="#4D3D35" stroke-width="1.8" />
+            <rect x="-48" y="-3" width="96" height="13" rx="4" fill="#E5C4A6" stroke="#4D3D35" stroke-width="1.8" />
+            <line x1="-38" y1="27" x2="-38" y2="42" stroke="#4D3D35" stroke-width="2.6" stroke-linecap="round" />
+            <line x1="38" y1="27" x2="38" y2="42" stroke="#4D3D35" stroke-width="2.6" stroke-linecap="round" />
+            <!-- Two detailed pastel ice cream cones -->
+            <g transform="translate(-24, -24) rotate(-8)">
+              <polygon points="-9,6 9,6 0,27" fill="#F2CA99" stroke="#4D3D35" stroke-width="1.6" />
+              <circle cx="0" cy="0" r="10" fill="#FAD2DF" stroke="#4D3D35" stroke-width="1.6" />
+              <circle cx="0" cy="-9" r="7" fill="#FFF4C2" stroke="#4D3D35" stroke-width="1.5" />
+              <circle cx="0" cy="-16" r="2.8" fill="#E87A90" />
+            </g>
+            <g transform="translate(24, -24) rotate(8)">
+              <polygon points="-9,6 9,6 0,27" fill="#F2CA99" stroke="#4D3D35" stroke-width="1.6" />
+              <circle cx="0" cy="0" r="10" fill="#C4E8D1" stroke="#4D3D35" stroke-width="1.6" />
+              <circle cx="0" cy="-9" r="7" fill="#D9CAF8" stroke="#4D3D35" stroke-width="1.5" />
+              <circle cx="0" cy="-16" r="2.8" fill="#E87A90" />
+            </g>
+            <use href="#mini-heart" transform="translate(0, -45) scale(0.85)" />
+            <text x="0" y="76" text-anchor="middle" class="hint-mini">Un ratito más juntos</text>
+          </g>
+        </g>
+
+        <!-- ==================== STOP 3: 13/12 CELEBRACIÓN DE CUMPLEAÑOS ==================== -->
+        <g id="stop-party" class="stop-scene" transform="translate(315, 2070)">
+          <g transform="translate(0, -162)" filter="url(#soft-shadow)">
+            <rect x="-178" y="-22" width="356" height="44" rx="22" fill="#E5DCFA" stroke="#4D3D35" stroke-width="2.2" />
+            <text x="0" y="6" text-anchor="middle" class="date-badge-text">🎉 13 DIC · ¡CELEBRAMOS TU CUMPLE! 🎉</text>
+          </g>
+          <text x="0" y="-116" text-anchor="middle" class="stop-subtitle">¡A pedir un deseo y soplar las velas!</text>
+
+          <!-- Party Scene Card -->
+          <g filter="url(#soft-shadow)">
+            <rect x="-200" y="-92" width="400" height="232" rx="22" fill="#FDF9FF" stroke="#4D3D35" stroke-width="2.6" />
+            <!-- Pastel Party Garlands & Stars -->
+            <path d="M -186,-72 Q -93,-40 0,-72 Q 93,-40 186,-72" fill="none" stroke="#B69EE8" stroke-width="2.6" />
+            <circle cx="-140" cy="-58" r="5.5" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.1" />
+            <circle cx="-93" cy="-52" r="5.5" fill="#FFE28A" stroke="#4D3D35" stroke-width="1.1" />
+            <circle cx="-46" cy="-58" r="5.5" fill="#B6DEC3" stroke="#4D3D35" stroke-width="1.1" />
+            <circle cx="46" cy="-58" r="5.5" fill="#BBDDF8" stroke="#4D3D35" stroke-width="1.1" />
+            <circle cx="93" cy="-52" r="5.5" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.1" />
+            <circle cx="140" cy="-58" r="5.5" fill="#FFE28A" stroke="#4D3D35" stroke-width="1.1" />
+            <use href="#sparkle-star" transform="translate(-160, -24) scale(0.75)" />
+            <use href="#sparkle-star" transform="translate(160, -22) scale(0.75)" />
+
+            <!-- Party Tablecloth -->
+            <ellipse cx="0" cy="88" rx="164" ry="28" fill="#FBE4EC" stroke="#4D3D35" stroke-width="2" />
+
+            <!-- Upgraded 2-Tier Strawberry-Cream Pastel Birthday Cake -->
+            <g id="obj-cake" class="interactive-el" data-interact="cake" transform="translate(0, 26)">
+              <!-- Pedestal Stand -->
+              <ellipse cx="0" cy="56" rx="64" ry="13" fill="#FFFDF9" stroke="#4D3D35" stroke-width="2" />
+              <rect x="-13" y="56" width="26" height="13" fill="#EFE6DF" stroke="#4D3D35" stroke-width="1.8" />
+              <!-- Bottom Tier -->
+              <rect x="-54" y="8" width="108" height="46" rx="11" fill="#FAD2DF" stroke="#4D3D35" stroke-width="2.2" />
+              <path d="M -54,18 Q -40,31 -27,19 Q -14,32 0,19 Q 14,32 27,19 Q 40,31 54,18 L 54,10 Q 54,6 48,6 L -48,6 Q -54,6 -54,10 Z" fill="#FFF9F0" stroke="#4D3D35" stroke-width="1.8" />
+              <!-- Piped cream pearls -->
+              <g fill="#FFFDF9" stroke="#4D3D35" stroke-width="1.1">
+                <circle cx="-44" cy="52" r="4" /><circle cx="-30" cy="54" r="4" /><circle cx="-15" cy="55" r="4" />
+                <circle cx="0" cy="55.5" r="4" /><circle cx="15" cy="55" r="4" /><circle cx="30" cy="54" r="4" /><circle cx="44" cy="52" r="4" />
+              </g>
+              <!-- Top Tier -->
+              <rect x="-36" y="-28" width="72" height="36" rx="10" fill="#FFF0B8" stroke="#4D3D35" stroke-width="2.2" />
+              <path d="M -36,-19 Q -24,-8 -12,-18 Q 0,-7 12,-18 Q 24,-8 36,-19 L 36,-26 Q 36,-30 30,-30 L -30,-30 Q -36,-30 -36,-26 Z" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.7" />
+              <!-- Cute strawberries on cake ledge -->
+              <circle cx="-26" cy="-31" r="4.5" fill="#EA7B92" stroke="#4D3D35" stroke-width="1.2" />
+              <circle cx="26" cy="-31" r="4.5" fill="#EA7B92" stroke="#4D3D35" stroke-width="1.2" />
+              <!-- Sprinkles -->
+              <circle cx="-32" cy="36" r="3" fill="#BBDDF8" />
+              <circle cx="-10" cy="40" r="3" fill="#FFE28A" />
+              <circle cx="14" cy="36" r="3" fill="#B6DEC3" />
+              <circle cx="34" cy="40" r="3" fill="#D5C5F5" />
+
+              <!-- 3 Striped Candles with Glowing Warm Halos -->
+              <g id="cake-candles">
+                <g transform="translate(-17, -30)">
+                  <circle class="candle-flame" cx="0" cy="-33" r="14" fill="url(#candle-halo)" />
+                  <rect x="-3.2" y="-22" width="6.4" height="22" rx="2" fill="#BBDDF8" stroke="#4D3D35" stroke-width="1.5" />
+                  <path class="candle-flame" d="M 0,-24 C -5,-30 -3,-38 0,-42 C 3,-38 5,-30 0,-24 Z" fill="#FFD166" stroke="#E88B4D" stroke-width="1.2" />
+                  <circle class="candle-smoke" cx="0" cy="-28" r="3.8" fill="#D8CFD4" opacity="0" />
+                </g>
+                <g transform="translate(0, -32)">
+                  <circle class="candle-flame delay-1" cx="0" cy="-36" r="16" fill="url(#candle-halo)" />
+                  <rect x="-3.4" y="-24" width="6.8" height="24" rx="2" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.5" />
+                  <path class="candle-flame delay-1" d="M 0,-26 C -5.5,-32 -3,-41 0,-45 C 3,-41 5.5,-32 0,-26 Z" fill="#FFD166" stroke="#E88B4D" stroke-width="1.2" />
+                  <circle class="candle-smoke" cx="0" cy="-30" r="3.8" fill="#D8CFD4" opacity="0" />
+                </g>
+                <g transform="translate(17, -30)">
+                  <circle class="candle-flame delay-2" cx="0" cy="-33" r="14" fill="url(#candle-halo)" />
+                  <rect x="-3.2" y="-22" width="6.4" height="22" rx="2" fill="#D5C5F5" stroke="#4D3D35" stroke-width="1.5" />
+                  <path class="candle-flame delay-2" d="M 0,-24 C -5,-30 -3,-38 0,-42 C 3,-38 5,-30 0,-24 Z" fill="#FFD166" stroke="#E88B4D" stroke-width="1.2" />
+                  <circle class="candle-smoke" cx="0" cy="-28" r="3.8" fill="#D8CFD4" opacity="0" />
+                </g>
+              </g>
+            </g>
+
+            <!-- Interactive Gift Box 1 (Left) -->
+            <g id="obj-gift-1" class="interactive-el gift-box" data-interact="gift1" transform="translate(-130, 62)">
+              <rect x="-25" y="-15" width="50" height="40" rx="6" fill="#BBDDF8" stroke="#4D3D35" stroke-width="2" />
+              <rect x="-5.5" y="-15" width="11" height="40" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.4" />
+              <g class="gift-lid">
+                <rect x="-28" y="-26" width="56" height="13" rx="4" fill="#CBE5FB" stroke="#4D3D35" stroke-width="2" />
+                <path d="M 0,-26 C -13,-41 -24,-28 -4,-26 M 0,-26 C 13,-41 24,-28 4,-26" fill="#F9B8C9" stroke="#4D3D35" stroke-width="1.6" />
+              </g>
+            </g>
+
+            <!-- Interactive Gift Box 2 (Right) -->
+            <g id="obj-gift-2" class="interactive-el gift-box" data-interact="gift2" transform="translate(130, 65)">
+              <rect x="-23" y="-13" width="46" height="36" rx="6" fill="#C7E9D2" stroke="#4D3D35" stroke-width="2" />
+              <rect x="-5" y="-13" width="10" height="36" fill="#FFE28A" stroke="#4D3D35" stroke-width="1.4" />
+              <g class="gift-lid">
+                <rect x="-26" y="-23" width="52" height="12" rx="4" fill="#D5F1DE" stroke="#4D3D35" stroke-width="2" />
+                <path d="M 0,-23 C -11,-37 -22,-25 -3,-23 M 0,-23 C 11,-37 22,-25 3,-23" fill="#FFE28A" stroke="#4D3D35" stroke-width="1.6" />
+              </g>
+            </g>
+
+            <!-- Prompt pill -->
+            <g transform="translate(0, 126)">
+              <rect x="-132" y="-12" width="264" height="24" rx="12" fill="#F2ECFF" stroke="#B69EE8" stroke-width="1.5" />
+              <text x="0" y="4" text-anchor="middle" class="interact-pill-text" id="cake-hint-text">🕯️ Toca el pastel para soplar las velas</text>
+            </g>
+          </g>
+
+          <!-- Road waypoint marker for Party (at absolute 735, 2075) -->
+          <circle class="stop-dot interactive-el" data-stop="party" cx="420" cy="5" r="12" fill="#C7B2F5" stroke="#4D3D35" stroke-width="2.4" />
+        </g>
+
+        <!-- ==================== STOP 4: 17 & 20/12 DOOMSDAY (CINE) ==================== -->
+        <g id="stop-cinema" class="stop-scene" transform="translate(710, 2505)">
+          <g transform="translate(0, -162)" filter="url(#soft-shadow)">
+            <rect x="-168" y="-22" width="336" height="44" rx="22" fill="#DCE9FA" stroke="#4D3D35" stroke-width="2.2" />
+            <text x="0" y="6" text-anchor="middle" class="date-badge-text">🎬 17 Y 20 DIC · DOOMSDAY 🎬</text>
+          </g>
+          <text x="0" y="-116" text-anchor="middle" class="stop-subtitle">¡Doble función de cine con palomitas!</text>
+
+          <g id="obj-cinema" class="interactive-el" data-interact="cinema" filter="url(#soft-shadow)">
+            <!-- Retro Pastel Cinema Card -->
+            <rect x="-180" y="-90" width="360" height="226" rx="22" fill="#F8FAFF" stroke="#4D3D35" stroke-width="2.6" />
+
+            <!-- Marquee Header -->
+            <rect x="-152" y="-74" width="304" height="44" rx="11" fill="#FFE7A0" stroke="#4D3D35" stroke-width="2.2" />
+            <rect x="-144" y="-66" width="288" height="28" rx="7" fill="#FFF9E6" stroke="#D9A84E" stroke-width="1.4" />
+            <text x="0" y="-47" text-anchor="middle" class="cinema-marquee-text">★ DOOMSDAY · 17 &amp; 20 DIC ★</text>
+            <g class="marquee-bulbs">
+              <circle cx="-136" cy="-74" r="3.2" fill="#FFFDF4" />
+              <circle cx="-90" cy="-74" r="3.2" fill="#FFFDF4" />
+              <circle cx="-45" cy="-74" r="3.2" fill="#FFFDF4" />
+              <circle cx="0" cy="-74" r="3.2" fill="#FFFDF4" />
+              <circle cx="45" cy="-74" r="3.2" fill="#FFFDF4" />
+              <circle cx="90" cy="-74" r="3.2" fill="#FFFDF4" />
+              <circle cx="136" cy="-74" r="3.2" fill="#FFFDF4" />
+            </g>
+
+            <!-- Cinema Screen -->
+            <rect x="-150" y="-16" width="192" height="114" rx="11" fill="url(#cinema-screen)" stroke="#4D3D35" stroke-width="2.2" />
+            <polygon points="-148,-14 -24,42 -148,96" fill="#FFFFFF" opacity="0.1" />
+            <!-- Spinning mystic cinematic ring (nested properly!) -->
+            <g transform="translate(-54, 34)">
+              <circle cx="0" cy="0" r="27" fill="none" stroke="#FFE49E" stroke-width="2.4" stroke-dasharray="7 5" class="spin-slow" />
+              <circle cx="0" cy="0" r="19" fill="none" stroke="#F9B8C9" stroke-width="1.5" opacity="0.7" />
+            </g>
+            <text x="-54" y="40" text-anchor="middle" class="screen-title-text">DOOMSDAY</text>
+            <text x="-54" y="60" text-anchor="middle" class="screen-sub-text">EN CARTELERA</text>
+            <!-- Cozy cinema seats -->
+            <g fill="#5B5369">
+              <rect x="-134" y="80" width="23" height="17" rx="5" />
+              <rect x="-105" y="80" width="23" height="17" rx="5" />
+              <rect x="-76" y="80" width="23" height="17" rx="5" />
+              <rect x="-47" y="80" width="23" height="17" rx="5" />
+              <rect x="-18" y="80" width="23" height="17" rx="5" />
+            </g>
+
+            <!-- Pastel Soda Cup + Straw -->
+            <g transform="translate(142, 62)">
+              <line x1="2" y1="-26" x2="7" y2="-40" stroke="#F497AE" stroke-width="3" stroke-linecap="round" />
+              <polygon points="-12,-20 12,-20 9,26 -9,26" fill="#BBDDF8" stroke="#4D3D35" stroke-width="1.8" />
+              <rect x="-14" y="-24" width="28" height="6" rx="2.5" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.6" />
+              <circle cx="0" cy="4" r="5" fill="#FFF3C4" />
+            </g>
+
+            <!-- Giant Interactive Popcorn Bucket (nested so animation never shifts translate!) -->
+            <g transform="translate(88, 44)">
+              <g id="popcorn-bucket">
+                <circle cx="-19" cy="-32" r="9.5" fill="#FFF4C2" stroke="#4D3D35" stroke-width="1.6" />
+                <circle cx="-6" cy="-38" r="10.5" fill="#FFE8A3" stroke="#4D3D35" stroke-width="1.6" />
+                <circle cx="10" cy="-36" r="10" fill="#FFF6CC" stroke="#4D3D35" stroke-width="1.6" />
+                <circle cx="21" cy="-29" r="9" fill="#FFE8A3" stroke="#4D3D35" stroke-width="1.6" />
+                <circle cx="2" cy="-27" r="9.5" fill="#FFF4C2" stroke="#4D3D35" stroke-width="1.6" />
+                <polygon points="-29,-22 29,-22 21,45 -21,45" fill="#FFFDF9" stroke="#4D3D35" stroke-width="2.2" stroke-linejoin="round" />
+                <polygon points="-17,-22 -6,-22 -4,45 -12,45" fill="#F497AE" />
+                <polygon points="6,-22 17,-22 12,45 4,45" fill="#F497AE" />
+                <rect x="-17" y="1" width="34" height="17" rx="5.5" fill="#FFE7A0" stroke="#4D3D35" stroke-width="1.4" />
+                <text x="0" y="13" text-anchor="middle" font-size="9" font-weight="700" fill="#4D3D35">POP</text>
+              </g>
+            </g>
+
+            <!-- Cute 3D Glasses & Tickets -->
+            <g transform="translate(102, 102) rotate(-4)">
+              <rect x="-36" y="-10" width="72" height="20" rx="5" fill="#C7E9D2" stroke="#4D3D35" stroke-width="1.6" />
+              <text x="0" y="4" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4D3D35">🎟 17 &amp; 20 DIC</text>
+            </g>
+
+            <g transform="translate(0, 122)">
+              <rect x="-114" y="-12" width="228" height="24" rx="12" fill="#EEF4FF" stroke="#99B7EB" stroke-width="1.5" />
+              <text x="0" y="4" text-anchor="middle" class="interact-pill-text">🍿 Toca para lanzar palomitas</text>
+            </g>
+          </g>
+
+          <!-- Road waypoint marker for Cinema (at absolute 305, 2505) -->
+          <circle class="stop-dot interactive-el" data-stop="cinema" cx="-405" cy="0" r="12" fill="#9BBDF2" stroke="#4D3D35" stroke-width="2.4" />
+        </g>
+
+        <!-- ==================== FINALE: COUPLE CARICATURE PORTRAIT & CONTINUARÁ ==================== -->
+        <g id="map-finale" transform="translate(500, 2900)">
+          <!-- Tiny heart finishing the road neatly above the card -->
+          <use href="#mini-heart" transform="translate(0, -138) scale(1.1)" />
+
+          <g class="interactive-el" id="obj-portrait" data-interact="portrait" filter="url(#soft-shadow)">
+            <rect x="-275" y="-92" width="550" height="176" rx="30" fill="#FFFDF9" stroke="#E598AC" stroke-width="2.6" />
+            <rect x="-265" y="-82" width="530" height="156" rx="24" fill="none" stroke="#FAD8E3" stroke-width="1.6" stroke-dasharray="6 5" />
+
+            <!-- Upgraded Illustrated Caricature Portrait of Anita & Josué (left side) -->
+            <g transform="translate(-150, -2)">
+              <circle cx="0" cy="0" r="68" fill="#FDE9F0" stroke="#4D3D35" stroke-width="2.4" />
+              <clipPath id="portrait-clip">
+                <circle cx="0" cy="0" r="66" />
+              </clipPath>
+              <g clip-path="url(#portrait-clip)">
+                <!-- Soft leafy wall backdrop inspired by their photo! -->
+                <rect x="-34" y="-68" width="68" height="44" rx="12" fill="#B5DFC4" opacity="0.72" />
+                <circle cx="-18" cy="-46" r="10" fill="#9BD1AE" opacity="0.6" />
+                <circle cx="4" cy="-52" r="12" fill="#A9DAB9" opacity="0.65" />
+                <circle cx="20" cy="-44" r="10" fill="#94CAA8" opacity="0.55" />
+
+                <!-- ANITA (Left — long auburn hair, thin glasses, cream polka-dot dress) -->
+                <g transform="translate(-25, 8)">
+                  <!-- Long flowing chestnut-auburn hair back -->
+                  <path d="M -27,-28 C -33,2 -30,36 -22,60 L 24,60 C 30,34 30,2 23,-28 Z" fill="url(#anita-hair)" stroke="#4D3D35" stroke-width="1.9" />
+                  <!-- Neck -->
+                  <rect x="-6" y="14" width="12" height="12" rx="4" fill="#EBBF9F" />
+                  <!-- Cream Polka-Dot Dress with cute dark bow -->
+                  <path d="M -22,26 Q 0,18 22,26 L 27,62 L -27,62 Z" fill="#FAF5EA" stroke="#4D3D35" stroke-width="1.9" />
+                  <circle cx="-11" cy="36" r="2.6" fill="#4D3D35" />
+                  <circle cx="5" cy="34" r="2.6" fill="#4D3D35" />
+                  <circle cx="15" cy="46" r="2.6" fill="#4D3D35" />
+                  <circle cx="-15" cy="49" r="2.6" fill="#4D3D35" />
+                  <circle cx="0" cy="51" r="2.6" fill="#4D3D35" />
+                  <path d="M-4,44 Q0,41 4,44 Q0,47 -4,44 Z" fill="#4D3D35" />
+                  <!-- Face -->
+                  <ellipse cx="0" cy="-4" rx="19" ry="22" fill="#F3CBB0" stroke="#4D3D35" stroke-width="1.9" />
+                  <!-- Flowing auburn hair front framing face + warm shine -->
+                  <path d="M -20,-10 C -19,-30 1,-32 6,-27 C 18,-29 24,-16 22,4 C 18,-12 12,-18 4,-18 C -6,-18 -13,-12 -18,5 Z" fill="url(#anita-hair)" stroke="#4D3D35" stroke-width="1.6" />
+                  <path d="M -11,-22 Q -4,-26 2,-22" fill="none" stroke="#C6815C" stroke-width="2.4" stroke-linecap="round" />
+                  <!-- Expressive Eyes with tiny white sparkle -->
+                  <circle cx="-7" cy="-3" r="2.5" fill="#3B2B26" />
+                  <circle cx="-7.8" cy="-3.8" r="0.8" fill="#FFFFFF" />
+                  <circle cx="7" cy="-3" r="2.5" fill="#3B2B26" />
+                  <circle cx="6.2" cy="-3.8" r="0.8" fill="#FFFFFF" />
+                  <!-- Delicate eyebrows -->
+                  <path d="M-11,-9 Q-7,-11 -3,-9.5 M3,-9.5 Q7,-11 11,-9" fill="none" stroke="#5A3626" stroke-width="1.4" stroke-linecap="round" />
+                  <!-- Soft rosy blush -->
+                  <ellipse cx="-11.5" cy="4.5" rx="3.8" ry="2" fill="#F29CB0" opacity="0.65" />
+                  <ellipse cx="11.5" cy="4.5" rx="3.8" ry="2" fill="#F29CB0" opacity="0.65" />
+                  <!-- Anita's Thin Rectangular Glasses + subtle lens shine -->
+                  <rect x="-16" y="-8.5" width="13.5" height="9" rx="3" fill="#FFFFFF" fill-opacity="0.22" stroke="#4D3D35" stroke-width="1.45" />
+                  <rect x="2.5" y="-8.5" width="13.5" height="9" rx="3" fill="#FFFFFF" fill-opacity="0.22" stroke="#4D3D35" stroke-width="1.45" />
+                  <line x1="-2.5" y1="-4" x2="2.5" y2="-4" stroke="#4D3D35" stroke-width="1.4" />
+                  <line x1="-13" y1="-6" x2="-9" y2="-2" stroke="#FFFFFF" stroke-width="1.1" opacity="0.65" />
+                  <line x1="5.5" y1="-6" x2="9.5" y2="-2" stroke="#FFFFFF" stroke-width="1.1" opacity="0.65" />
+                  <!-- Sweet warm smile -->
+                  <path d="M -5,9.5 Q 0,13.5 5,9.5" fill="none" stroke="#9B4F55" stroke-width="1.9" stroke-linecap="round" />
+                </g>
+
+                <!-- JOSUÉ (Right — messy black hair, dark square glasses, black tee, bright smile) -->
+                <g transform="translate(26, 11)">
+                  <!-- Black T-shirt shoulders -->
+                  <path d="M -24,25 Q 0,15 26,25 L 32,62 L -28,62 Z" fill="#2D2E35" stroke="#4D3D35" stroke-width="1.9" />
+                  <path d="M -9,22 Q 0,29 9,22" fill="none" stroke="#484952" stroke-width="1.6" />
+                  <!-- Neck -->
+                  <rect x="-7" y="13" width="14" height="13" rx="4" fill="#E8B896" />
+                  <!-- Face -->
+                  <ellipse cx="0" cy="-4" rx="19.5" ry="22" fill="#ECC0A1" stroke="#4D3D35" stroke-width="1.9" />
+                  <!-- Short messy black hair with textured bangs -->
+                  <path d="M -20,-8 C -23,-29 -4,-33 10,-29 C 22,-25 24,-12 20,-2 L 15,-12 L 9,-8 L 4,-16 L -2,-8 L -9,-15 L -15,-7 Z" fill="url(#josue-hair)" stroke="#4D3D35" stroke-width="1.7" stroke-linejoin="round" />
+                  <!-- Expressive Eyes with sparkle -->
+                  <circle cx="-7" cy="-3" r="2.5" fill="#2B2320" />
+                  <circle cx="-7.8" cy="-3.8" r="0.8" fill="#FFFFFF" />
+                  <circle cx="7" cy="-3" r="2.5" fill="#2B2320" />
+                  <circle cx="6.2" cy="-3.8" r="0.8" fill="#FFFFFF" />
+                  <!-- Eyebrows -->
+                  <path d="M-11.5,-9.5 Q-7,-11.5 -3,-10 M3,-10 Q7,-11.5 11.5,-9.5" fill="none" stroke="#25242B" stroke-width="1.7" stroke-linecap="round" />
+                  <!-- Rosy blush -->
+                  <ellipse cx="-11.5" cy="5" rx="3.5" ry="1.8" fill="#EB959C" opacity="0.52" />
+                  <ellipse cx="11.5" cy="5" rx="3.5" ry="1.8" fill="#EB959C" opacity="0.52" />
+                  <!-- Josué's Larger Square Dark Glasses + shine -->
+                  <rect x="-17" y="-9.5" width="14.5" height="11" rx="3" fill="#FFFFFF" fill-opacity="0.22" stroke="#232229" stroke-width="1.9" />
+                  <rect x="2.5" y="-9.5" width="14.5" height="11" rx="3" fill="#FFFFFF" fill-opacity="0.22" stroke="#232229" stroke-width="1.9" />
+                  <line x1="-2.5" y1="-4.2" x2="2.5" y2="-4.2" stroke="#232229" stroke-width="1.9" />
+                  <line x1="-14" y1="-6.5" x2="-9.5" y2="-2" stroke="#FFFFFF" stroke-width="1.2" opacity="0.65" />
+                  <line x1="5.5" y1="-6.5" x2="10" y2="-2" stroke="#FFFFFF" stroke-width="1.2" opacity="0.65" />
+                  <!-- Bright toothy smile -->
+                  <path d="M -6.5,8.5 Q 0,16 6.5,8.5 Z" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.4" stroke-linejoin="round" />
+                </g>
+              </g>
+              <use href="#sparkle-star" transform="translate(-58, -50) scale(0.8)" />
+              <use href="#sparkle-star" transform="translate(60, -46) scale(0.75)" />
+            </g>
+
+            <!-- Finale text -->
+            <g transform="translate(82, -6)">
+              <text x="0" y="-18" text-anchor="middle" class="finale-title">Diciembre 2026</text>
+              <text x="0" y="22" text-anchor="middle" class="finale-sub">Continuará... ♥</text>
+              <text x="0" y="54" text-anchor="middle" class="hint-mini">Tócanos para enviar corazones</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- ==================== WALKING CHARACTERS LAYER (ANITA & JOSUÉ — FIXED & UPGRADED!) ==================== -->
+        <g id="couple-walker" transform="translate(225, 355)">
+          <!-- Soft ground shadow -->
+          <ellipse cx="0" cy="6" rx="42" ry="9" fill="#5B463A" opacity="0.18" />
+
+          <!-- Floating speech bubble (nested inner .speech-anim so translate NEVER breaks!) -->
+          <g transform="translate(0, -118)">
+            <g id="speech-bubble" class="speech-bubble">
+              <rect id="speech-bg" x="-118" y="-28" width="236" height="36" rx="18" fill="#FFFFFF" stroke="#4D3D35" stroke-width="2" filter="url(#soft-shadow)" />
+              <polygon points="-6,8 6,8 0,16" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.8" stroke-linejoin="round" />
+              <rect x="-8" y="4" width="16" height="5" fill="#FFFFFF" />
+              <text id="speech-text" x="0" y="-5" text-anchor="middle" class="speech-text">¡Empecemos nuestra ruta! ♥</text>
+            </g>
+          </g>
+
+          <!-- Flip container so they face walking direction -->
+          <g id="couple-facing">
+            <!-- ===== ANITA (Upgraded Cute Storybook Chibi — outer pos g, inner animated g!) ===== -->
+            <g transform="translate(-20, 0)">
+              <g id="char-anita" class="char-body">
+                <!-- Legs & Pastel Flats -->
+                <g class="leg-left">
+                  <line x1="-5" y1="-19" x2="-6.5" y2="2" stroke="#ECC0A2" stroke-width="5" stroke-linecap="round" />
+                  <ellipse cx="-6.5" cy="4" rx="4.8" ry="2.7" fill="#F497AE" stroke="#4D3D35" stroke-width="1.3" />
+                </g>
+                <g class="leg-right">
+                  <line x1="5" y1="-19" x2="6.5" y2="2" stroke="#ECC0A2" stroke-width="5" stroke-linecap="round" />
+                  <ellipse cx="6.5" cy="4" rx="4.8" ry="2.7" fill="#F497AE" stroke="#4D3D35" stroke-width="1.3" />
+                </g>
+
+                <!-- Long chestnut-auburn hair back -->
+                <path d="M -18,-56 C -23,-36 -21,-18 -15,-11 L 15,-11 C 21,-18 23,-36 18,-56 Z" fill="url(#anita-hair)" stroke="#4D3D35" stroke-width="1.8" />
+
+                <!-- Cream Polka-Dot Dress with sweet silhouette & ribbon -->
+                <path d="M -10,-44 L 10,-44 L 17,-14 Q 0,-9 -17,-14 Z" fill="#FAF5EA" stroke="#4D3D35" stroke-width="1.9" stroke-linejoin="round" />
+                <circle cx="-5" cy="-34" r="1.7" fill="#4D3D35" />
+                <circle cx="5" cy="-33" r="1.7" fill="#4D3D35" />
+                <circle cx="-9" cy="-22" r="1.7" fill="#4D3D35" />
+                <circle cx="0" cy="-23" r="1.7" fill="#4D3D35" />
+                <circle cx="9" cy="-21" r="1.7" fill="#4D3D35" />
+                <path d="M -10,-29 Q 0,-26 10,-29" fill="none" stroke="#4D3D35" stroke-width="2" />
+
+                <!-- Arms (right arm reaches gently toward Josué!) -->
+                <line class="arm-left" x1="-10" y1="-39" x2="-17" y2="-24" stroke="#F0C6AA" stroke-width="4.2" stroke-linecap="round" />
+                <line class="arm-right" x1="10" y1="-39" x2="19" y2="-25" stroke="#F0C6AA" stroke-width="4.2" stroke-linecap="round" />
+
+                <!-- HEAD (Outer translate wrapper + Inner animated .char-head — NEVER DROPS!) -->
+                <g transform="translate(0, -60)">
+                  <g class="char-head">
+                    <circle cx="0" cy="0" r="17.5" fill="#F3CBB0" stroke="#4D3D35" stroke-width="1.9" />
+                    <!-- Flowing auburn bangs + highlight -->
+                    <path d="M -17.5,-4 C -17.5,-21 0,-22 5,-19 C 14,-21 19,-11 17.5,1 C 14,-9 9,-13 3,-13 C -5,-13 -11,-8 -15,2 Z" fill="url(#anita-hair)" stroke="#4D3D35" stroke-width="1.5" />
+                    <path d="M -9,-15 Q -3,-18 2,-15" fill="none" stroke="#C6815C" stroke-width="2" stroke-linecap="round" />
+                    <!-- Eyes -->
+                    <g class="eyes-normal">
+                      <circle cx="-5.8" cy="1" r="2.1" fill="#3B2B26" />
+                      <circle cx="-6.4" cy="0.3" r="0.7" fill="#FFFFFF" />
+                      <circle cx="5.8" cy="1" r="2.1" fill="#3B2B26" />
+                      <circle cx="5.2" cy="0.3" r="0.7" fill="#FFFFFF" />
+                    </g>
+                    <g class="eyes-happy">
+                      <path d="M -8,1.8 Q -5.8,-1.8 -3.6,1.8" fill="none" stroke="#3B2B26" stroke-width="1.9" stroke-linecap="round" />
+                      <path d="M 3.6,1.8 Q 5.8,-1.8 8,1.8" fill="none" stroke="#3B2B26" stroke-width="1.9" stroke-linecap="round" />
+                    </g>
+                    <!-- Blush -->
+                    <ellipse cx="-10" cy="5" rx="3" ry="1.6" fill="#F497AE" opacity="0.65" />
+                    <ellipse cx="10" cy="5" rx="3" ry="1.6" fill="#F497AE" opacity="0.65" />
+                    <!-- Anita's Thin Rectangular Glasses -->
+                    <rect x="-13.5" y="-3" width="11.2" height="7.2" rx="2.4" fill="#FFFFFF" fill-opacity="0.24" stroke="#4D3D35" stroke-width="1.35" />
+                    <rect x="2.3" y="-3" width="11.2" height="7.2" rx="2.4" fill="#FFFFFF" fill-opacity="0.24" stroke="#4D3D35" stroke-width="1.35" />
+                    <line x1="-2.3" y1="0.2" x2="2.3" y2="0.2" stroke="#4D3D35" stroke-width="1.3" />
+                    <!-- Sweet smile -->
+                    <path d="M -3.8,8.2 Q 0,11.4 3.8,8.2" fill="none" stroke="#9B4F55" stroke-width="1.7" stroke-linecap="round" />
+
+                    <!-- Birthday Tiara / Crown (nested cleanly so transform never shifts!) -->
+                    <g transform="translate(0, -18)">
+                      <g id="anita-crown" class="bday-crown">
+                        <polygon points="-10,3 -12,-8 -4.5,-1.5 0,-11.5 4.5,-1.5 12,-8 10,3" fill="#FFE07D" stroke="#4D3D35" stroke-width="1.5" stroke-linejoin="round" />
+                        <circle cx="0" cy="-11.5" r="2.2" fill="#F497AE" />
+                        <circle cx="-12" cy="-8" r="1.8" fill="#BBDDF8" />
+                        <circle cx="12" cy="-8" r="1.8" fill="#BBDDF8" />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+
+            <!-- ===== JOSUÉ (Upgraded Cute Storybook Chibi — outer pos g, inner animated g!) ===== -->
+            <g transform="translate(20, -2)">
+              <g id="char-josue" class="char-body">
+                <!-- Legs & Sneakers -->
+                <g class="leg-left">
+                  <line x1="-5" y1="-20" x2="-7" y2="3" stroke="#6E7A8E" stroke-width="5.8" stroke-linecap="round" />
+                  <ellipse cx="-7" cy="5" rx="5.2" ry="2.8" fill="#FFFDF9" stroke="#4D3D35" stroke-width="1.4" />
+                </g>
+                <g class="leg-right">
+                  <line x1="5" y1="-20" x2="7" y2="3" stroke="#6E7A8E" stroke-width="5.8" stroke-linecap="round" />
+                  <ellipse cx="7" cy="5" rx="5.2" ry="2.8" fill="#FFFDF9" stroke="#4D3D35" stroke-width="1.4" />
+                </g>
+
+                <!-- Black T-shirt -->
+                <rect x="-13" y="-46" width="26" height="28" rx="7" fill="#2D2E35" stroke="#4D3D35" stroke-width="1.9" />
+                <path d="M -5,-45 Q 0,-41 5,-45" fill="none" stroke="#4D4E58" stroke-width="1.4" />
+
+                <!-- Arms (left arm meets Anita's right hand!) -->
+                <line class="arm-left" x1="-11" y1="-40" x2="-19" y2="-23" stroke="#E9BC9B" stroke-width="4.4" stroke-linecap="round" />
+                <line class="arm-right" x1="11" y1="-40" x2="18" y2="-24" stroke="#E9BC9B" stroke-width="4.4" stroke-linecap="round" />
+
+                <!-- HEAD (Outer translate wrapper + Inner animated .char-head — NEVER DROPS!) -->
+                <g transform="translate(0, -62)">
+                  <g class="char-head">
+                    <circle cx="0" cy="0" r="18" fill="#ECC0A1" stroke="#4D3D35" stroke-width="1.9" />
+                    <!-- Short messy black hair with bangs -->
+                    <path d="M -18,-3 C -20,-21 -4,-25 9,-22 C 19,-18 20,-8 17.5,0 L 13,-8 L 7,-5 L 3,-12 L -3,-6 L -9,-11 L -14,-3 Z" fill="url(#josue-hair)" stroke="#4D3D35" stroke-width="1.5" stroke-linejoin="round" />
+                    <!-- Eyes -->
+                    <g class="eyes-normal">
+                      <circle cx="-6" cy="1" r="2.1" fill="#2B2320" />
+                      <circle cx="-6.6" cy="0.3" r="0.7" fill="#FFFFFF" />
+                      <circle cx="6" cy="1" r="2.1" fill="#2B2320" />
+                      <circle cx="5.4" cy="0.3" r="0.7" fill="#FFFFFF" />
+                    </g>
+                    <g class="eyes-happy">
+                      <path d="M -8.2,1.8 Q -6,-1.8 -3.8,1.8" fill="none" stroke="#2B2320" stroke-width="1.9" stroke-linecap="round" />
+                      <path d="M 3.8,1.8 Q 6,-1.8 8.2,1.8" fill="none" stroke="#2B2320" stroke-width="1.9" stroke-linecap="round" />
+                    </g>
+                    <!-- Blush -->
+                    <ellipse cx="-10.5" cy="5.4" rx="2.8" ry="1.5" fill="#EB959C" opacity="0.55" />
+                    <ellipse cx="10.5" cy="5.4" rx="2.8" ry="1.5" fill="#EB959C" opacity="0.55" />
+                    <!-- Josué's Larger Square Dark Glasses -->
+                    <rect x="-14.2" y="-3.8" width="12.2" height="8.8" rx="2.4" fill="#FFFFFF" fill-opacity="0.24" stroke="#232229" stroke-width="1.7" />
+                    <rect x="2" y="-3.8" width="12.2" height="8.8" rx="2.4" fill="#FFFFFF" fill-opacity="0.24" stroke="#232229" stroke-width="1.7" />
+                    <line x1="-2" y1="0" x2="2" y2="0" stroke="#232229" stroke-width="1.65" />
+                    <!-- Bright toothy smile -->
+                    <path d="M -4.8,8.2 Q 0,13.4 4.8,8.2 Z" fill="#FFFFFF" stroke="#4D3D35" stroke-width="1.25" stroke-linejoin="round" />
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <!-- Floating Bottom Story Bar & Controls -->
+  <footer class="hud-bottom" role="contentinfo">
+    <div class="story-card">
+      <button id="btn-prev" class="nav-arrow" aria-label="Parada anterior" title="Anterior">←</button>
+      <div class="story-content">
+        <div class="story-meta">
+          <span class="story-date-tag" id="story-date-tag">INICIO</span>
+          <span class="secrets-counter" id="secrets-counter" title="Interactúa con los objetos del mapa">✨ 0/7 sorpresas</span>
+        </div>
+        <h2 class="story-title" id="story-title">¡Nuestra Ruta de Diciembre!</h2>
+        <p class="story-desc" id="story-desc">Acompaña a Anita y Josué en cada parada especial. Toca los escenarios y objetos para ver animaciones.</p>
+      </div>
+      <button id="btn-next" class="nav-arrow primary" aria-label="Siguiente parada" title="Siguiente">→</button>
+    </div>
+  </footer>
+
+  <!-- Secret Birthday Dedication Modal (10/12) -->
+  <div id="letter-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="letter-heading" hidden>
+    <div class="letter-paper">
+      <button id="btn-close-letter" class="modal-close" aria-label="Cerrar cartita">✕</button>
+      <div class="letter-stamp">🎂 10 / 12</div>
+      <h3 id="letter-heading" class="letter-title">¡Feliz Cumpleaños, Anita! ♥</h3>
+      <div class="letter-body">
+        <p>Quise armar esta pequeña ruta para que veas lo emocionado que estoy por pasar estos días tan especiales contigo.</p>
+        <p>Empezamos el <strong>09 de diciembre</strong> disfrutando juntos de <em>El Cascanueces</em> (y ojalá podamos vernos desde tempranito), seguimos el <strong>10 de diciembre</strong> celebrando tu día en <em>Seoul Garden El Original</em>, el <strong>13 de diciembre</strong> soplamos tus velitas como se merece, y cerramos con <em>Doomsday</em> en el cine.</p>
+        <p>Gracias por cada sonrisa, cada momento y por caminar conmigo. ¡Que este nuevo año te traiga muchísima felicidad!</p>
+      </div>
+      <div class="letter-sign">Con mucho cariño,<br /><span>Josué ♥</span></div>
+      <button id="btn-letter-hearts" class="action-btn primary letter-btn">✨ Enviar lluvia de corazones</button>
+    </div>
+  </div>
+
+  <!-- Toast notification for discoveries -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

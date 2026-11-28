@@ -1,0 +1,1084 @@
+/* ==========================================================================
+   La Ruta de Anita & Josué — Pastel Illustrated Interactive Map Styles
+   ========================================================================== */
+
+:root {
+  --bg-page: #f7efe8;
+  --paper-cream: #fdf8f1;
+  --ink: #4d3d35;
+  --ink-soft: #7b665b;
+  --pink-pastel: #f9b8c9;
+  --pink-deep: #e27e99;
+  --peach-pastel: #fbd2b6;
+  --butter-pastel: #ffe8a3;
+  --mint-pastel: #bce4ca;
+  --lavender-pastel: #d9caf8;
+  --sky-pastel: #c6dff9;
+  --card-glass: rgba(255, 251, 246, 0.9);
+  --shadow-soft: 0 10px 30px rgba(91, 70, 58, 0.12);
+  --shadow-pill: 0 4px 14px rgba(91, 70, 58, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 10%, #fde7ef 0%, transparent 38%),
+    radial-gradient(circle at 88% 22%, #ebe4fc 0%, transparent 40%),
+    radial-gradient(circle at 20% 78%, #e2f5ea 0%, transparent 42%),
+    var(--bg-page);
+  color: var(--ink);
+  font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Particle overlay canvas */
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+/* ==================== TOP HUD ==================== */
+.hud-top {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.hud-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--card-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid rgba(229, 152, 172, 0.45);
+  border-radius: 999px;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: var(--shadow-soft);
+  pointer-events: auto;
+}
+
+.brand-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #fff2f6;
+  border: 1.5px solid #f4b8c8;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.brand-chip:hover {
+  transform: scale(1.04);
+}
+
+.brand-heart {
+  color: var(--pink-deep);
+  font-size: 1rem;
+  animation: heartbeat 2.2s ease-in-out infinite;
+}
+
+.brand-title {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.stop-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.stop-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.stop-pill {
+  border: 1.6px solid rgba(77, 61, 53, 0.18);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.stop-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--pink-deep);
+}
+
+.stop-pill.featured {
+  background: #fff3f7;
+  border-color: #f2a9be;
+}
+
+.stop-pill.birthday {
+  background: #fff7d9;
+  border-color: #f0ca6b;
+  font-weight: 600;
+}
+
+.stop-pill.party {
+  background: #f4eeff;
+  border-color: #c8b3f5;
+}
+
+.stop-pill.active {
+  background: var(--pink-deep);
+  color: #ffffff;
+  border-color: var(--pink-deep);
+  box-shadow: 0 3px 10px rgba(226, 126, 153, 0.35);
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.8px solid rgba(77, 61, 53, 0.22);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 0.84rem;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-pill);
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, #f59bb2 0%, #ea849f 100%);
+  border-color: #d96f8c;
+  color: #ffffff;
+}
+
+.action-btn.primary.playing {
+  background: linear-gradient(135deg, #a792e8 0%, #8f79db 100%);
+  border-color: #7963c7;
+}
+
+.action-btn.icon-only {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 1rem;
+}
+
+.action-btn.icon-only[aria-pressed="true"] {
+  background: #fff2cc;
+  border-color: #e8be59;
+}
+
+/* ==================== MAIN ILLUSTRATED PAPER STAGE ==================== */
+.map-stage {
+  padding: 78px 14px 145px;
+  display: flex;
+  justify-content: center;
+}
+
+.paper-card {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  background: var(--paper-cream);
+  border-radius: 30px;
+  border: 3px solid rgba(77, 61, 53, 0.14);
+  box-shadow:
+    0 20px 55px rgba(91, 70, 58, 0.13),
+    inset 0 0 60px rgba(246, 224, 206, 0.4);
+  overflow: hidden;
+}
+
+.paper-texture {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(130, 102, 85, 0.055) 1px, transparent 0);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+
+#route-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: relative;
+  z-index: 2;
+  user-select: none;
+}
+
+/* ==================== SVG TYPOGRAPHY ==================== */
+.svg-title-main {
+  font-family: 'Patrick Hand', 'Fredoka', cursive;
+  font-size: 56px;
+  fill: var(--ink);
+  letter-spacing: 1px;
+}
+
+.svg-title-names {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  fill: #d87490;
+}
+
+.svg-title-sub {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+
+.sign-text {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.date-badge-text {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  fill: var(--ink);
+  letter-spacing: 0.4px;
+}
+
+.date-badge-bday {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  fill: #5c3a2e;
+}
+
+.date-badge-sub {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  fill: #8d5b4c;
+}
+
+.stop-subtitle {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 22px;
+  fill: var(--ink-soft);
+}
+
+.mini-banner-text {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+  letter-spacing: 1px;
+}
+
+.seoul-sign-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  fill: #5c3a2e;
+}
+
+.seoul-sign-sub {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #b4614d;
+  letter-spacing: 1px;
+}
+
+.cinema-marquee-text {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  fill: #5a3c30;
+  letter-spacing: 0.8px;
+}
+
+.screen-title-text {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  fill: #fff6d9;
+  letter-spacing: 1.5px;
+}
+
+.screen-sub-text {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #dfe7ff;
+  letter-spacing: 1.4px;
+}
+
+.interact-pill-text {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.toggle-text {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.bonus-label {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  fill: #c96480;
+}
+
+.hint-mini {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+
+.hint-mini-bold {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  fill: #c96480;
+}
+
+.speech-text {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.finale-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  fill: #d87490;
+}
+
+.finale-sub {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 36px;
+  fill: var(--ink);
+}
+
+/* ==================== INTERACTIVE SVG ELEMENTS ==================== */
+.interactive-el {
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.interactive-el:hover {
+  filter: drop-shadow(0 6px 10px rgba(226, 126, 153, 0.32));
+}
+
+.stop-dot {
+  transition: transform 0.25s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.stop-dot:hover {
+  transform: scale(1.25);
+}
+
+/* Optional branches hidden softly until toggled */
+.optional-branch {
+  opacity: 0.24;
+  transition: opacity 0.45s ease;
+}
+
+.optional-branch.active {
+  opacity: 1;
+}
+
+.bonus-scene {
+  opacity: 0.28;
+  transform-box: fill-box;
+  transition: opacity 0.45s ease, filter 0.45s ease;
+  filter: grayscale(40%);
+}
+
+.bonus-scene.active {
+  opacity: 1;
+  filter: none;
+}
+
+.map-toggle.active rect {
+  fill: #fde0ea;
+  stroke: #d96f8c;
+}
+
+.map-toggle.active circle {
+  fill: #79c998;
+}
+
+/* ==================== CHARACTER & OBJECT ANIMATIONS ==================== */
+.float-slow {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+.float-slow-alt {
+  animation: floatSlow 5.2s ease-in-out infinite reverse;
+}
+
+.pulse-gentle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseGentle 2.6s ease-in-out infinite;
+}
+
+.steam-wisp {
+  animation: steamRise 2.4s ease-in-out infinite;
+}
+
+.steam-wisp.delay-1 {
+  animation-delay: 0.75s;
+}
+
+.steam-wisp.delay-2 {
+  animation-delay: 1.5s;
+}
+
+.candle-flame {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: flicker 0.55s ease-in-out infinite alternate;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.candle-flame.delay-1 {
+  animation-delay: 0.18s;
+}
+
+.candle-flame.delay-2 {
+  animation-delay: 0.33s;
+}
+
+.candles-out .candle-flame {
+  opacity: 0;
+  transform: scale(0.1);
+  animation: none;
+}
+
+.candles-out .candle-smoke {
+  animation: smokePuff 1.6s ease-out forwards;
+}
+
+/* Theater curtains & dancers */
+.curtain-wing {
+  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-box: fill-box;
+}
+
+.theater-open #curtain-left {
+  transform: translateX(-34px) scaleX(0.65);
+}
+
+.theater-open #curtain-right {
+  transform: translateX(34px) scaleX(0.65);
+}
+
+.theater-open #ballet-dancer {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: ballerinaTwirl 1.4s ease-in-out infinite;
+}
+
+.theater-open #nutcracker-toy {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: nutcrackerMarch 0.9s ease-in-out infinite;
+}
+
+.theater-open .stage-snow {
+  animation: snowFall 2.2s linear infinite;
+}
+
+/* Gift box open bounce */
+.gift-box .gift-lid {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-box: fill-box;
+  transform-origin: left bottom;
+}
+
+.gift-box.opened .gift-lid {
+  transform: translate(-6px, -14px) rotate(-26deg);
+}
+
+/* Cinema screen subtle spin & bulbs */
+.spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinSlow 14s linear infinite;
+}
+
+.marquee-bulbs circle:nth-child(odd) {
+  animation: bulbBlink 1.2s ease-in-out infinite;
+}
+
+.marquee-bulbs circle:nth-child(even) {
+  animation: bulbBlink 1.2s ease-in-out 0.6s infinite;
+}
+
+/* BBQ Grill active sizzle */
+.grill-sizzling {
+  animation: grillPop 0.35s ease-in-out 3;
+}
+
+/* Popcorn bucket bounce */
+.popcorn-popping {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: happyBounce 0.45s ease-in-out 2;
+}
+
+/* ==================== ANITA & JOSUÉ CHARACTER ANIMATION STATES ==================== */
+#couple-walker .eyes-happy {
+  display: none;
+}
+
+#couple-walker.happy .eyes-normal {
+  display: none;
+}
+
+#couple-walker.happy .eyes-happy {
+  display: block;
+}
+
+/* Birthday crown only visible on Dec 10 & Dec 13 */
+.bday-crown {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  transform: scale(0.3) translateY(8px);
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#couple-walker.birthday-mode .bday-crown {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Idle gentle breathing */
+.char-body {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+#couple-walker:not(.walking) .char-head {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: headIdle 3s ease-in-out infinite;
+}
+
+/* Walking cycle */
+#couple-walker.walking .char-body {
+  animation: walkBob 0.36s ease-in-out infinite alternate;
+}
+
+#couple-walker.walking #char-josue {
+  animation-delay: 0.14s;
+}
+
+#couple-walker.walking .leg-left {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: legSwingA 0.36s ease-in-out infinite alternate;
+}
+
+#couple-walker.walking .leg-right {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: legSwingB 0.36s ease-in-out infinite alternate;
+}
+
+#couple-walker.walking .arm-left {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: legSwingB 0.36s ease-in-out infinite alternate;
+}
+
+#couple-walker.walking .arm-right {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: legSwingA 0.36s ease-in-out infinite alternate;
+}
+
+/* Celebrating / Dancing / Clapping */
+#couple-walker.celebrating .char-body {
+  animation: happyBounce 0.52s ease-in-out infinite;
+}
+
+#couple-walker.celebrating #char-josue {
+  animation-delay: 0.12s;
+}
+
+#couple-walker.celebrating .arm-left,
+#couple-walker.celebrating .arm-right {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: armsCheer 0.45s ease-in-out infinite alternate;
+}
+
+/* Clapping / Admiring at Ballet */
+#couple-walker.clapping .arm-left,
+#couple-walker.clapping .arm-right {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: armsClap 0.38s ease-in-out infinite alternate;
+}
+
+/* Speech bubble */
+.speech-bubble {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.speech-bubble.pop {
+  animation: bubblePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==================== BOTTOM STORY BAR ==================== */
+.hud-bottom {
+  position: fixed;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.story-card {
+  max-width: 780px;
+  margin: 0 auto;
+  background: var(--card-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2px solid rgba(229, 152, 172, 0.45);
+  border-radius: 24px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-soft);
+  pointer-events: auto;
+}
+
+.story-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.story-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.story-date-tag {
+  display: inline-block;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fde0ea;
+  color: #a84864;
+}
+
+.secrets-counter {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.story-title {
+  margin: 0;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.story-desc {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.nav-arrow {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.8px solid rgba(77, 61, 53, 0.2);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s ease;
+}
+
+.nav-arrow:hover {
+  transform: scale(1.06);
+}
+
+.nav-arrow.primary {
+  background: linear-gradient(135deg, #f59bb2 0%, #ea849f 100%);
+  border-color: #d96f8c;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(226, 126, 153, 0.35);
+}
+
+.nav-arrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==================== BIRTHDAY LETTER MODAL ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(77, 61, 53, 0.45);
+  backdrop-filter: blur(5px);
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.letter-paper {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: #fffaf3;
+  border: 3px solid #f4b8c8;
+  border-radius: 26px;
+  padding: 28px 26px 24px;
+  box-shadow: 0 24px 60px rgba(77, 61, 53, 0.24);
+  animation: modalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid #ebcdd6;
+  background: #fff2f6;
+  color: var(--ink);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.letter-stamp {
+  display: inline-block;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff0b8;
+  border: 1.5px dashed #d9aa42;
+  margin-bottom: 10px;
+}
+
+.letter-title {
+  margin: 0 0 12px;
+  font-family: 'Patrick Hand', cursive;
+  font-size: 2rem;
+  color: #d66886;
+  line-height: 1.1;
+}
+
+.letter-body p {
+  margin: 0 0 11px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.letter-sign {
+  margin-top: 14px;
+  font-family: 'Patrick Hand', cursive;
+  font-size: 1.25rem;
+  color: var(--ink-soft);
+}
+
+.letter-sign span {
+  color: #d66886;
+  font-size: 1.45rem;
+}
+
+.letter-btn {
+  margin-top: 16px;
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 0.94rem;
+}
+
+/* ==================== TOAST ==================== */
+.toast {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  background: #4d3d35;
+  color: #fffaf3;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.86rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(77, 61, 53, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 70;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  text-align: center;
+  max-width: 90vw;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==================== KEYFRAMES ==================== */
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.22); }
+  40% { transform: scale(1); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes pulseGentle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes steamRise {
+  0% { transform: translateY(4px); opacity: 0; }
+  40% { opacity: 0.85; }
+  100% { transform: translateY(-14px); opacity: 0; }
+}
+
+@keyframes flicker {
+  0% { transform: scale(0.92) rotate(-4deg); }
+  100% { transform: scale(1.08) rotate(4deg); }
+}
+
+@keyframes smokePuff {
+  0% { opacity: 0.85; transform: translateY(0) scale(0.8); }
+  100% { opacity: 0; transform: translateY(-28px) scale(2.2); }
+}
+
+@keyframes ballerinaTwirl {
+  0%, 100% { transform: translateY(0) scaleX(1); }
+  25% { transform: translateY(-5px) scaleX(0.45); }
+  50% { transform: translateY(0) scaleX(-1); }
+  75% { transform: translateY(-5px) scaleX(0.45); }
+}
+
+@keyframes nutcrackerMarch {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-5px) rotate(3deg); }
+}
+
+@keyframes snowFall {
+  0% { transform: translateY(-8px); opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { transform: translateY(22px); opacity: 0.2; }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bulbBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes grillPop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes headIdle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes walkBob {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-4px); }
+}
+
+@keyframes legSwingA {
+  0% { transform: rotate(-18deg); }
+  100% { transform: rotate(18deg); }
+}
+
+@keyframes legSwingB {
+  0% { transform: rotate(18deg); }
+  100% { transform: rotate(-18deg); }
+}
+
+@keyframes happyBounce {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-9px); }
+}
+
+@keyframes armsCheer {
+  0% { transform: rotate(-25deg); }
+  100% { transform: rotate(-135deg); }
+}
+
+@keyframes armsClap {
+  0% { transform: rotate(-15deg); }
+  100% { transform: rotate(-55deg); }
+}
+
+@keyframes bubblePop {
+  0% { transform: translateY(6px) scale(0.84); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes modalIn {
+  0% { opacity: 0; transform: translateY(16px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 720px) {
+  .hud-inner {
+    border-radius: 20px;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .brand-title {
+    display: none;
+  }
+
+  .brand-chip {
+    padding: 6px 9px;
+  }
+
+  .action-btn .btn-label {
+    display: none;
+  }
+
+  .action-btn.primary {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .stop-pill {
+    font-size: 0.76rem;
+    padding: 5px 9px;
+  }
+
+  .map-stage {
+    padding: 70px 6px 140px;
+  }
+
+  .paper-card {
+    border-radius: 20px;
+  }
+
+  .story-card {
+    border-radius: 20px;
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  .story-title {
+    font-size: 0.94rem;
+  }
+
+  .story-desc {
+    font-size: 0.78rem;
+  }
+
+  .nav-arrow {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+}
